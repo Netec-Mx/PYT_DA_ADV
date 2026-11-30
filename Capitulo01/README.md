@@ -3442,8 +3442,6 @@ def main() -> None:
     validos_train = auditado_train.loc[auditado_train["_estado_calidad"] == "VALIDO"].copy()
     preparado_train, largo_train = preparar_para_analisis(validos_train)
 
-    reporte_train = reporte
-
     reporte_train.to_csv(
         CARPETA_SALIDA / "reporte_calidad.csv",
         index=False,

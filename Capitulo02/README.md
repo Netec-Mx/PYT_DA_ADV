@@ -268,14 +268,14 @@ requirements.txt
 2. Agregue:
 
 ```text
-tabulate==0.9.0
+tabulate==0.10.0
 ```
 
 3. Guarde el archivo.
 
-### ¿Qué significa `==0.9.0`?
+### ¿Qué significa `==0.10.0`?
 
-Indica que el proyecto utilizará específicamente la versión `0.9.0` del paquete.
+Indica que el proyecto utilizará específicamente la versión `0.10.0` del paquete.
 
 Esto permite que otra persona pueda instalar la misma versión y trabajar con un entorno equivalente.
 
@@ -307,7 +307,7 @@ Deberá aparecer información similar a:
 
 ```text
 Name: tabulate
-Version: 0.9.0
+Version: 0.10.0
 ```
 
 ### ¿Por qué usamos `python -m pip`?
@@ -1205,769 +1205,497 @@ Estos elementos proporcionan una base para continuar posteriormente con programa
 | Campo | Valor |
 |---|---|
 | Duration | 60 minutos |
-| Complexity | Media |
-| Bloom level | Aplicar |
+| Complejidad | Media |
+| Nivel de Bloom | Aplicar |
 
-## Descripción General
+### Descripción general
 
-En este laboratorio ampliará el script y los registros sintéticos creados en el laboratorio 02-00-01 sin recrear la base de datos ni sus entidades persistentes. Modelará registros con clases, validación, representación legible, conversión a diccionarios serializables e igualdad basada en atributos de negocio explícitos. También aplicará composición para conservar metadatos de procedencia, sobrescritura controlada para especializar una exportación y consultas SQL parametrizadas sobre tablas temporales que no modifican la base SQLite existente.
+En esta práctica, el participante aplicará los principios de la programación orientada a objetos (POO) en Python mediante el desarrollo de una aplicación para representar, administrar y exportar registros de ventas.
 
-## Objetivos de Aprendizaje
+A través de la creación de clases y objetos, implementará constructores, atributos, métodos y mecanismos de encapsulación para controlar el acceso y la modificación de los datos. Asimismo, utilizará clases abstractas, herencia, composición y polimorfismo para desarrollar componentes reutilizables que permitan exportar información en diferentes formatos.
 
-- [ ] Modelar registros mediante clases con constructor, atributos validados, métodos y representaciones legibles.
-- [ ] Diferenciar identidad de objetos con `is` e igualdad de valores con `==`.
-- [ ] Aplicar composición y sobrescritura de métodos únicamente cuando aporten una simplificación verificable.
-- [ ] Exportar una colección de objetos a CSV y JSON, junto con un resumen de registros válidos, inválidos, equivalentes y distintos.
-- [ ] Ejecutar consultas SQLite parametrizadas, incluidas operaciones CRUD temporales, JOIN, CTE y una función de ventana.
+Finalmente, comprobará las diferencias entre identidad e igualdad de objetos y aplicará el concepto de duck typing para reconocer cómo Python permite utilizar objetos con comportamientos compatibles, independientemente de su clase.
 
-## Prerrequisitos
+### Objetivos de aprendizaje
 
-**Conocimientos**
+Al finalizar esta práctica, el participante será capaz de:
 
-- Finalización del laboratorio 02-00-01, o disponibilidad de su script funcional, su archivo de base SQLite local y sus registros sintéticos.
-- Clases, constructores, atributos, métodos, listas, tuplas, conjuntos, diccionarios, funciones, condicionales y ciclos en Python.
-- Uso básico de `sqlite3`, consultas `SELECT`, filtros `WHERE`, operaciones CRUD y consultas parametrizadas.
-- Diferencia conceptual entre identidad de objeto e igualdad por valor.
+- Crear clases y objetos en Python para representar registros de datos.
+- Implementar constructores, atributos de clase, atributos de instancia y métodos.
+- Aplicar mecanismos de encapsulación para controlar el acceso y la modificación de los atributos de un objeto.
+- Utilizar propiedades y setters para validar los valores asignados a los atributos.
+- Diferenciar la identidad de un objeto de su igualdad mediante los operadores `is` y `==`.
+- Implementar los métodos especiales `__eq__` y `__repr__` para personalizar la comparación y representación de objetos.
+- Aplicar la herencia y la sobrescritura de métodos para reutilizar y especializar código.
+- Implementar clases abstractas para establecer comportamientos comunes entre diferentes clases.
+- Utilizar la composición y el polimorfismo para integrar componentes con diferentes responsabilidades.
+- Aplicar duck typing para utilizar objetos que proporcionen comportamientos compatibles.
+- Generar archivos CSV y JSON mediante clases exportadoras reutilizables.
 
-**Acceso y condiciones**
+### Prerrequisitos
 
-- Acceso al directorio raíz creado en el laboratorio 02-00-01.
-- Entorno virtual `.venv` ya creado para el proyecto.
-- Permisos de escritura en las carpetas existentes `scripts`, `salidas` y `evidencia`.
-- Base SQLite local creada en el laboratorio anterior. No cree otra base ni modifique tablas persistentes durante esta práctica.
-- Use solamente datos sintéticos o anonimizados. No incorpore PII, credenciales, tokens ni datos reales de clientes.
+Antes de iniciar esta práctica, el participante deberá:
 
-## Entorno de Laboratorio
+- Haber revisado los contenidos de las secciones 2.1 y 2.2 del capítulo 2.
+- Haber realizado preferentemente la práctica 2.1.
+- Contar con el entorno de desarrollo de Python correctamente instalado y configurado.
+- Tener permisos para crear carpetas, archivos y entornos virtuales en el equipo.
+- Tener acceso a la terminal integrada de Visual Studio Code.
 
-| Recurso | Versión exacta o condición | Fuente oficial |
-|---|---:|---|
-| Sistema operativo | Windows 10/11 de 64 bits, macOS de 64 bits o Linux de 64 bits | [Python: plataformas compatibles](https://www.python.org/downloads/release/python-3121/) |
-| Hardware | CPU de 64 bits con 2 núcleos; 8 GB RAM mínimo, 16 GB recomendado; 10 GB libres | Configuración institucional del curso |
-| Python | 3.12.1, 64 bits | [Python 3.12.1](https://www.python.org/downloads/release/python-3121/) |
-| pip | 24.3.1 | [pip 24.3.1](https://pypi.org/project/pip/24.3.1/) |
-| SQLite | 3.47.2 objetivo del curso; registre la versión real si fue autorizada por el instructor | [SQLite 3.47.2](https://www.sqlite.org/releaselog/3_47_2.html) |
-| Pandas | 3.0.0 | [Notas de versión de Pandas 3.0.0](https://pandas.pydata.org/docs/whatsnew/v3.0.0.html) |
-| NumPy | 2.2.0 | [Notas de versión de NumPy 2.2.0](https://numpy.org/devdocs/release/2.2.0-notes.html) |
-| SQLAlchemy | 2.0.36, instalado en el laboratorio 02-00-01 | [SQLAlchemy 2.0.36](https://docs.sqlalchemy.org/en/20/changelog/changelog_20.html) |
-| JupyterLab | 4.3.4 | [JupyterLab 4.3.4](https://github.com/jupyterlab/jupyterlab/releases/tag/v4.3.4) |
-| Visual Studio Code | 1.96.2, edición de 64 bits | [Notas de versión de VS Code 1.96](https://code.visualstudio.com/updates/v1_96) |
-| Matplotlib | 3.10.0 | [Matplotlib 3.10.0](https://matplotlib.org/stable/users/prev_whats_new/whats_new_3.10.0.html) |
-| Seaborn | 0.13.2 | [Seaborn 0.13.2](https://github.com/mwaskom/seaborn/releases/tag/v0.13.2) |
-| scikit-learn | 1.6.0 | [scikit-learn 1.6](https://scikit-learn.org/1.6/whats_new/v1.6.html) |
-| Plotly | 5.24.1 | [Plotly.py 5.24.1](https://github.com/plotly/plotly.py/releases/tag/v5.24.1) |
-| PyArrow | 18.1.0 | [Apache Arrow 18.1.0](https://arrow.apache.org/release/18.1.0.html) |
+No es necesario conservar los archivos generados durante la práctica 2.1, ya que esta actividad se desarrolla en un proyecto independiente.
 
-Este laboratorio usa directamente Python, `sqlite3` de la biblioteca estándar, Pandas, CSV y JSON. CSV y JSON son formatos, no paquetes que requieran instalación adicional.
+### Conocimientos requeridos
 
-No se requiere Microsoft 365 Copilot, Copilot Chat, Microsoft Designer, Microsoft Planner ni otra herramienta de IA. Por tanto, no se requiere licencia, configuración ni inicio de sesión de esos productos. Si utiliza voluntariamente una herramienta de IA autorizada, trate su salida como una sugerencia: una **instrucción** es una orden temporal dentro de una conversación; un **prompt** es el texto enviado a un modelo; y un **mensaje de sistema** define reglas persistentes del asistente. No copie secretos, rutas privadas ni datos no autorizados en un prompt.
+- Sintaxis básica de Python.
+- Variables, constantes y tipos de datos.
+- Operadores lógicos, relacionales y de comparación.
+- Estructuras de control condicionales y repetitivas.
+- Listas, tuplas, conjuntos y diccionarios.
+- Definición de funciones, parámetros y valores de retorno.
+- Creación e importación de módulos de Python.
+- Manejo de excepciones mediante `try`, `except` y `raise`.
+- Fundamentos de lectura y escritura de archivos CSV y JSON.
+- Creación y activación de entornos virtuales.
+- Uso básico de Visual Studio Code y comandos de PowerShell.
+
+### Software requerido
+
+| Software o componente | Versión o especificación | Propósito |
+|---|---|---|
+| Sistema operativo | Windows 10 u 11 | Entorno de trabajo. |
+| Python | 3.12.1 | Desarrollo y ejecución de los programas. |
+| Visual Studio Code | Versión estable | Creación, edición y ejecución de los archivos de Python. |
+| Extensión Python para Visual Studio Code | Microsoft | Selección del intérprete y soporte para el desarrollo en Python. |
+| PowerShell | Disponible en Windows y en la terminal integrada de Visual Studio Code | Creación del directorio de trabajo, activación del entorno virtual y ejecución de comandos. |
+| `venv` | Incluido en Python | Creación de un entorno virtual independiente. |
+| `abc` | Biblioteca estándar de Python | Implementación de clases y métodos abstractos. |
+| `csv` | Biblioteca estándar de Python | Exportación de registros en formato CSV. |
+| `json` | Biblioteca estándar de Python | Exportación de registros en formato JSON. |
+| `pathlib` | Biblioteca estándar de Python | Administración de rutas y archivos. |
+
+**Nota:** Esta práctica no requiere la instalación de paquetes externos mediante `pip`, debido a que todos los módulos utilizados forman parte de la biblioteca estándar de Python.
+
+### Resultado esperado
+
+Al finalizar la práctica, el participante contará con una aplicación funcional desarrollada bajo el paradigma de programación orientada a objetos, organizada en módulos independientes y con responsabilidades claramente definidas.
+
+La aplicación permitirá representar registros de ventas mediante objetos, validar los valores de sus atributos, controlar el acceso a la información interna y comprobar la identidad e igualdad de diferentes instancias.
+
+Asimismo, el participante habrá implementado una clase abstracta de exportación y clases especializadas que reutilizan y sobrescriben métodos para generar archivos en diferentes formatos. Mediante la composición, el polimorfismo y el duck typing, comprobará que es posible incorporar nuevos comportamientos de exportación sin modificar la lógica principal que administra los registros.
+
+Como evidencia de la ejecución, se obtendrán los siguientes archivos:
+
+- `registros.py`: módulo que contiene la definición de la clase que representa los registros de ventas.
+- `exportadores.py`: módulo que contiene la clase base abstracta y las clases especializadas de exportación.
+- `ventas_app.py`: programa principal que integra las clases y verifica su funcionamiento.
+- `ventas.csv`: archivo con tres registros de ventas exportados en formato CSV.
+- `ventas.json`: archivo con los mismos tres registros de ventas exportados en formato JSON.
+
+Adicionalmente, en la terminal integrada de Visual Studio Code se visualizarán los resultados de las comprobaciones de identidad, igualdad, encapsulación, polimorfismo y duck typing.
+
+El participante comprobará que la información original se conserva durante las operaciones de exportación y que la programación orientada a objetos facilita la reutilización, organización, mantenimiento y ampliación del código en aplicaciones de procesamiento de datos.
 
 ## Instrucciones Paso a Paso
 
-### Paso 1: Ubicar el proyecto y activar el entorno virtual
+### Paso 1: Crear la carpeta del proyecto y abrir Visual Studio Code (4 minutos)
 
-**Objetivo:** Trabajar sobre el mismo proyecto, entorno virtual y estructura de directorios del laboratorio 02-00-01.
+**Objetivo:** Preparar un espacio de trabajo independiente.
 
-**Instrucciones:**
-
-1. Abra una terminal en la raíz del proyecto usado en el laboratorio anterior.
-2. Active el entorno virtual existente.
-3. Confirme que `python` y `pip` pertenecen a `.venv`.
-
-En Windows PowerShell:
+**Instrucciones:** Abre Windows PowerShell, ubícate en la carpeta donde guardas tus prácticas y ejecuta:
 
 ```powershell
-Set-Location RUTA_DE_SU_PROYECTO
-.\.venv\Scripts\Activate.ps1
-python -m pip --version
+New-Item -ItemType Directory -Path practica_2_2
+Set-Location practica_2_2
+code .
 ```
 
-En macOS o Linux:
+A partir de este momento, realiza todas las actividades en VS Code. Abre Terminal > New Terminal y comprueba que el perfil sea PowerShell.
 
-```bash
-cd RUTA_DE_SU_PROYECTO
-source .venv/bin/activate
-python -m pip --version
-```
+**Resultado esperado:** VS Code muestra la carpeta `practica_2_2` y la terminal integrada está ubicada en ella.
 
-**Salida esperada:** La terminal muestra `(.venv)` y la ruta reportada por `pip` contiene `.venv`.
+### Paso 2: Preparar el entorno virtual (5 minutos)
 
-**Verificación:** Registre en sus notas la ruta raíz del proyecto. No cree un segundo entorno virtual.
+**Objetivo:** Aislar el intérprete del proyecto y reutilizar el procedimiento aprendido en la práctica 2.1.
 
-### Paso 2: Verificar versiones y localizar la base SQLite existente
+En la terminal integrada ejecuta:
 
-**Objetivo:** Confirmar el intérprete y reutilizar exactamente la base SQLite creada en el laboratorio 02-00-01.
-
-**Instrucciones:**
-
-1. Ejecute la comprobación de versiones.
-2. Localice el archivo `.db`, `.sqlite` o `.sqlite3` creado anteriormente.
-3. Anote su ruta relativa exacta; la utilizará sin cambiar su nombre.
-
-```bash
+```powershell
 python --version
-python -c "import sqlite3; print(sqlite3.sqlite_version)"
-python -c "import pandas as pd; print(pd.__version__)"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -c "import sys; print(sys.executable)"
 ```
 
-En Windows PowerShell, para localizar archivos SQLite:
+La versión esperada es Python 3.12.1. En VS Code, abre la paleta con `Ctrl+Shift+P`, selecciona `Python: Select Interpreter` y elige `.venv\Scripts\python.exe`.
 
-```powershell
-Get-ChildItem -Recurse -Include *.db,*.sqlite,*.sqlite3 | Select-Object FullName
-```
+**Resultado esperado:** La terminal muestra `(.venv)` y la ruta del intérprete pertenece al entorno virtual. No es necesario instalar `tabulate` ni otros paquetes, pues se utilizará la biblioteca estándar.
 
-En macOS o Linux:
+### Paso 3: Organizar los archivos (3 minutos)
 
-```bash
-find . -type f \( -name "*.db" -o -name "*.sqlite" -o -name "*.sqlite3" \)
-```
+**Objetivo:** Separar las clases del programa que las utiliza y de sus resultados.
 
-**Salida esperada:** Python informa `3.12.1`, Pandas informa `3.0.0` y se muestra la ruta de la base existente.
-
-**Verificación:** Si la versión SQLite no es `3.47.2`, continúe solamente si su instructor autorizó la versión incluida con Python. Registre el valor real en la evidencia.
-
-### Paso 3: Registrar Pandas como dependencia del proyecto
-
-**Objetivo:** Mantener una dependencia reproducible para la exportación tabular.
-
-**Instrucciones:**
-
-1. Abra el archivo `requirements.txt` creado anteriormente.
-2. Conserve las dependencias existentes, incluida `SQLAlchemy==2.0.36`.
-3. Agregue esta línea si aún no existe:
+Desde el Explorador de VS Code, crea las carpetas `scripts` y `salidas`. Dentro de `scripts`, crea los archivos `registros.py`, `exportadores.py` y `ventas_app.py`.
 
 ```text
-pandas==3.0.0
+practica_2_2/
+├── .venv/
+├── scripts/
+│   ├── registros.py
+│   ├── exportadores.py
+│   └── ventas_app.py
+└── salidas/
 ```
 
-4. Instale o confirme las dependencias desde el archivo.
+**Resultado esperado:** La estructura está lista para desarrollar las clases.
 
-```bash
-python -m pip install -r requirements.txt
-python -m pip show pandas
-```
+### Paso 4: Crear la clase RegistroVenta (10 minutos)
 
-**Salida esperada:** `pip show pandas` informa `Version: 3.0.0`.
+**Objetivo:** Definir atributos de clase e instancia, constructor, propiedades, métodos y representaciones de objetos.
 
-**Verificación:** Confirme que el campo `Location` de la salida apunta a `.venv`.
-
-### Paso 4: Crear las carpetas de salida y evidencia del laboratorio
-
-**Objetivo:** Separar los resultados generados y la evidencia sin alterar los archivos del laboratorio anterior.
-
-**Instrucciones:**
-
-1. Cree una subcarpeta específica para las exportaciones.
-2. Cree una subcarpeta específica para la evidencia.
-3. No elimine ni renombre las carpetas existentes.
-
-```bash
-python -c "from pathlib import Path; Path('salidas/lab_02_00_02').mkdir(parents=True, exist_ok=True); Path('evidencia/lab_02_00_02').mkdir(parents=True, exist_ok=True)"
-```
-
-**Salida esperada:** Existen las carpetas `salidas/lab_02_00_02` y `evidencia/lab_02_00_02`.
-
-**Verificación:** Liste ambas rutas con el explorador de VS Code o con el comando de su sistema operativo.
-
-### Paso 5: Crear el script de clases y exportación
-
-**Objetivo:** Implementar clases reutilizables, composición, igualdad explícita y exportación serializable.
-
-**Instrucciones:**
-
-1. Cree el archivo `scripts/lab_02_00_02_registros.py`.
-2. Copie el código completo siguiente.
-3. Cambie exclusivamente el valor de `RUTA_BD` por la ruta relativa exacta de la base creada en 02-00-01.
-4. Revise `DATOS_02_00_01`: sustituya los valores de ejemplo por los registros sintéticos que creó previamente, manteniendo cuatro registros para conservar los casos de prueba.
+En `scripts/registros.py`, escribe y guarda:
 
 ```python
-"""Modela registros sintéticos, valida objetos y genera exportaciones.
+"""Clases para representar y administrar registros de ventas."""
 
-El script reutiliza la base SQLite creada en 02-00-01 sin alterar sus
-tablas persistentes. Las tablas SQL usadas aquí son TEMPORARY.
-"""
-
-from __future__ import annotations
-
-import json
-import sqlite3
-from collections import defaultdict
-from pathlib import Path
-from typing import Any
-
-import pandas as pd
+from math import isfinite
 
 
-RUTA_BD = Path("CAMBIE_POR_LA_RUTA_DE_LA_BD_02_00_01.sqlite")
-DIRECTORIO_SALIDA = Path("salidas/lab_02_00_02")
-DIRECTORIO_EVIDENCIA = Path("evidencia/lab_02_00_02")
+class RegistroVenta:
+    """Representa una venta identificada por un ID único."""
 
-## Reemplace estas tuplas por registros sintéticos equivalentes de 02-00-01.
-## La cuarta tupla conserva deliberadamente un caso inválido para las pruebas.
-DATOS_02_00_01 = [
-    ("V-101", "Norte", 1250.50, "02-00-01"),
-    ("V-102", "Norte", 1250.50, "02-00-01"),
-    ("V-103", "Sur", 480.00, "02-00-01"),
-    ("V-104", "Este", None, "02-00-01"),
-]
+    moneda = "MXN"
 
-
-class MetadatosProcedencia:
-    """Conserva información de procedencia separada de los datos de negocio."""
-
-    def __init__(self, fuente: str, laboratorio: str) -> None:
-        self.fuente = fuente.strip()
-        self.laboratorio = laboratorio.strip()
-
-    def a_diccionario(self) -> dict[str, str]:
-        """Devuelve metadatos aptos para serialización JSON."""
-        return {
-            "fuente": self.fuente,
-            "laboratorio": self.laboratorio,
-        }
-
-    def __repr__(self) -> str:
-        return (
-            "MetadatosProcedencia("
-            f"fuente={self.fuente!r}, laboratorio={self.laboratorio!r})"
-        )
-
-
-class RegistroBase:
-    """Representa un registro con validación y criterios explícitos de igualdad."""
-
-    def __init__(
-        self,
-        codigo: str,
-        categoria: str,
-        importe: float | int | None,
-        procedencia: MetadatosProcedencia,
-    ) -> None:
-        self.codigo = codigo.strip() if isinstance(codigo, str) else ""
-        self.categoria = categoria.strip() if isinstance(categoria, str) else ""
+    def __init__(self, identificador, region, importe):
+        self.identificador = identificador
+        self.region = region
         self.importe = importe
-        self.procedencia = procedencia
-        self.errores = self.validar()
-
-    def validar(self) -> list[str]:
-        """Devuelve errores de validación sin impedir revisar registros inválidos."""
-        errores = []
-
-        if not self.codigo:
-            errores.append("codigo_vacio")
-        if not self.categoria:
-            errores.append("categoria_vacia")
-        if self.importe is None:
-            errores.append("importe_ausente")
-        elif isinstance(self.importe, bool) or not isinstance(
-            self.importe, (int, float)
-        ):
-            errores.append("importe_no_numerico")
-        elif self.importe < 0:
-            errores.append("importe_negativo")
-
-        return errores
 
     @property
-    def es_valido(self) -> bool:
-        """Indica si el registro no presenta errores de validación."""
-        return not self.errores
+    def importe(self):
+        """Devuelve el importe almacenado."""
+        return self._importe
 
-    def clave_igualdad(self) -> tuple[str, str, float | int | None]:
-        """Devuelve los atributos de negocio usados para comparar valores."""
-        return (self.codigo, self.categoria, self.importe)
+    @importe.setter
+    def importe(self, nuevo_valor):
+        """Valida el importe antes de almacenarlo."""
+        valor = float(nuevo_valor)
+        if not isfinite(valor) or valor < 0:
+            raise ValueError("El importe debe ser finito y no negativo.")
+        self._importe = valor
 
-    def a_diccionario(self) -> dict[str, Any]:
-        """Convierte el registro en una estructura serializable."""
+    def a_diccionario(self):
+        """Devuelve una representación del registro para exportarlo."""
         return {
-            "codigo": self.codigo,
-            "categoria": self.categoria,
+            "id": self.identificador,
+            "region": self.region,
             "importe": self.importe,
-            "es_valido": self.es_valido,
-            "errores": ";".join(self.errores),
-            **self.procedencia.a_diccionario(),
+            "moneda": self.moneda,
         }
 
-    def __eq__(self, otro: object) -> bool:
-        """Compara valores de negocio; no compara identidad ni procedencia."""
-        if not isinstance(otro, RegistroBase):
+    def __eq__(self, otro):
+        if not isinstance(otro, RegistroVenta):
             return NotImplemented
-        return self.clave_igualdad() == otro.clave_igualdad()
+        return self.identificador == otro.identificador
 
-    def __repr__(self) -> str:
+    def __repr__(self):
         return (
-            f"{self.__class__.__name__}("
-            f"codigo={self.codigo!r}, categoria={self.categoria!r}, "
-            f"importe={self.importe!r}, es_valido={self.es_valido})"
+            f"RegistroVenta(id={self.identificador!r}, "
+            f"region={self.region!r}, importe={self.importe:.2f})"
         )
+```
+
+Identifica `moneda` como atributo de clase; `identificador`, `region` y `_importe` como atributos de instancia. Observa que `self.importe = importe` invoca el setter incluso durante la construcción. `_importe` indica uso interno por convención, no privacidad estricta.
+
+**Resultado esperado:** Una clase capaz de representar ventas, validar importes y definir igualdad por identificador. Dos ventas con el mismo ID representan la misma venta lógica, aunque sus demás valores difieran.
+
+### Paso 5: Crear objetos y verificar identidad, igualdad y encapsulación (8 minutos)
+
+**Objetivo:** Comprobar el comportamiento de la clase antes de integrarla con otras.
+
+En `scripts/ventas_app.py`, escribe:
+
+```python
+from registros import RegistroVenta
+
+venta1 = RegistroVenta(101, "Norte", 1250.50)
+venta2 = RegistroVenta(101, "Norte", 1250.50)
+venta3 = RegistroVenta(102, "Sur", 480)
+alias = venta1
+
+print(venta1)
+print("Mismo ID:", venta1 == venta2)
+print("Mismo objeto:", venta1 is venta2)
+print("Alias del objeto:", venta1 is alias)
+print("ID diferente:", venta1 == venta3)
+
+venta1.importe = 1300
+print("Importe actualizado:", venta1.importe)
+
+try:
+    venta1.importe = -50
+except ValueError as error:
+    print("Error controlado:", error)
+
+print("Importe conservado:", venta1.importe)
+```
+
+En la terminal integrada ejecuta:
+
+```powershell
+python scripts/ventas_app.py
+```
+
+**Resultado esperado:**
+
+```text
+RegistroVenta(id=101, region='Norte', importe=1250.50)
+Mismo ID: True
+Mismo objeto: False
+Alias del objeto: True
+ID diferente: False
+Importe actualizado: 1300.0
+Error controlado: El importe debe ser finito y no negativo.
+Importe conservado: 1300.0
+```
+
+Explica por qué `==` devuelve `True` para dos objetos distintos y por qué el importe anterior se conserva cuando la validación falla.
+
+### Paso 6: Crear una clase base y exportadores especializados (10 minutos)
+
+**Objetivo:** Aplicar herencia, clases abstractas, reutilización y sobrescritura de métodos.
+
+En `scripts/exportadores.py`, escribe:
+
+```python
+"""Exportadores de registros en diferentes formatos."""
+
+import csv
+import json
+from abc import ABC, abstractmethod
+from pathlib import Path
 
 
-class RegistroConEstado(RegistroBase):
-    """Especializa un registro al añadir el estado de revisión de exportación."""
+class Exportador(ABC):
+    """Define la interfaz común de los exportadores."""
 
-    def __init__(
-        self,
-        codigo: str,
-        categoria: str,
-        importe: float | int | None,
-        procedencia: MetadatosProcedencia,
-    ) -> None:
-        super().__init__(codigo, categoria, importe, procedencia)
-        self.estado_revision = "aprobado" if self.es_valido else "rechazado"
+    def __init__(self, carpeta):
+        self.carpeta = Path(carpeta)
+        self.carpeta.mkdir(parents=True, exist_ok=True)
 
-    def a_diccionario(self) -> dict[str, Any]:
-        """Amplía el diccionario base porque la exportación requiere este campo."""
-        datos = super().a_diccionario()
-        datos["estado_revision"] = self.estado_revision
-        return datos
+    def ruta_archivo(self, nombre):
+        """Construye una ruta reutilizable por las clases hijas."""
+        return self.carpeta / nombre
+
+    @abstractmethod
+    def exportar(self, registros):
+        """Exporta los registros y devuelve la ruta generada."""
 
 
-def crear_registros() -> list[RegistroConEstado]:
-    """Crea objetos desde las tuplas reutilizadas del laboratorio anterior."""
-    registros = []
+class ExportadorCSV(Exportador):
+    def __init__(self, carpeta):
+        super().__init__(carpeta)
 
-    for codigo, categoria, importe, fuente in DATOS_02_00_01:
-        procedencia = MetadatosProcedencia(
-            fuente=fuente,
-            laboratorio="02-00-02",
-        )
-        registros.append(
-            RegistroConEstado(codigo, categoria, importe, procedencia)
-        )
-
-    return registros
-
-
-def probar_igualdad(registros: list[RegistroConEstado]) -> dict[str, bool]:
-    """Ejecuta pruebas simples de identidad, igualdad y validación."""
-    primero = registros[0]
-    equivalente = RegistroConEstado(
-        primero.codigo,
-        primero.categoria,
-        primero.importe,
-        MetadatosProcedencia("copia_controlada", "02-00-02"),
-    )
-
-    resultados = {
-        "misma_identidad": primero is equivalente,
-        "mismo_valor": primero == equivalente,
-        "hay_invalido": any(not registro.es_valido for registro in registros),
-        "hay_distinto": primero != registros[2],
-    }
-
-    assert resultados["misma_identidad"] is False
-    assert resultados["mismo_valor"] is True
-    assert resultados["hay_invalido"] is True
-    assert resultados["hay_distinto"] is True
-
-    return resultados
-
-
-def resumir_equivalencias(
-    registros: list[RegistroConEstado],
-) -> list[dict[str, Any]]:
-    """Agrupa registros válidos por clave de igualdad y resume equivalencias."""
-    grupos: dict[tuple[str, str, float | int | None], list[str]] = defaultdict(list)
-
-    for registro in registros:
-        if registro.es_valido:
-            grupos[registro.clave_igualdad()].append(registro.codigo)
-
-    resumen = []
-    for clave, codigos in grupos.items():
-        resumen.append(
-            {
-                "clave_igualdad": str(clave),
-                "codigos": ", ".join(codigos),
-                "cantidad": len(codigos),
-                "clasificacion": (
-                    "equivalentes" if len(codigos) > 1 else "distinto"
-                ),
-            }
-        )
-
-    return resumen
-
-
-def exportar_registros(registros: list[RegistroConEstado]) -> dict[str, Path]:
-    """Genera CSV, JSON y resumen textual desde la colección de objetos."""
-    DIRECTORIO_SALIDA.mkdir(parents=True, exist_ok=True)
-
-    filas = [registro.a_diccionario() for registro in registros]
-    tabla = pd.DataFrame(filas)
-    ruta_csv = DIRECTORIO_SALIDA / "registros_exportados.csv"
-    ruta_json = DIRECTORIO_SALIDA / "registros_exportados.json"
-    ruta_resumen = DIRECTORIO_SALIDA / "resumen_equivalencias.json"
-
-    tabla.to_csv(ruta_csv, index=False, encoding="utf-8")
-    tabla.to_json(ruta_json, orient="records", force_ascii=False, indent=2)
-
-    resumen = resumir_equivalencias(registros)
-    ruta_resumen.write_text(
-        json.dumps(resumen, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-
-    return {
-        "csv": ruta_csv,
-        "json": ruta_json,
-        "resumen": ruta_resumen,
-    }
-
-
-def ejecutar_consultas_temporales(
-    registros: list[RegistroConEstado],
-) -> dict[str, int]:
-    """Ejercita SQL parametrizado en tablas TEMP sin modificar la base existente."""
-    if "CAMBIE_POR" in str(RUTA_BD) or not RUTA_BD.exists():
-        raise FileNotFoundError(
-            "Actualice RUTA_BD con la ruta de la base creada en 02-00-01."
-        )
-
-    with sqlite3.connect(RUTA_BD) as conexion:
-        cursor = conexion.cursor()
-
-        # Consulta parametrizada sobre el catálogo de la base existente.
-        cursor.execute(
-            """
-            WITH objetos AS (
-                SELECT type, name
-                FROM sqlite_master
-                WHERE type = ?
+    def exportar(self, registros):
+        ruta = self.ruta_archivo("ventas.csv")
+        with ruta.open("w", encoding="utf-8", newline="") as archivo:
+            escritor = csv.DictWriter(
+                archivo, fieldnames=["id", "region", "importe", "moneda"]
             )
-            SELECT
-                type,
-                name,
-                ROW_NUMBER() OVER (ORDER BY name) AS orden
-            FROM objetos
-            ORDER BY name
-            LIMIT ?
-            """,
-            ("table", 10),
-        )
-        tablas_existentes = cursor.fetchall()
-
-        # CREATE: estas tablas existen solo durante esta conexión.
-        cursor.execute(
-            """
-            CREATE TEMP TABLE registros_l020002 (
-                codigo TEXT PRIMARY KEY,
-                categoria TEXT NOT NULL,
-                importe REAL,
-                es_valido INTEGER NOT NULL
-            )
-            """
-        )
-        cursor.execute(
-            """
-            CREATE TEMP TABLE revision_l020002 (
-                codigo TEXT PRIMARY KEY,
-                estado_revision TEXT NOT NULL
-            )
-            """
-        )
-
-        filas = [
-            (
-                registro.codigo,
-                registro.categoria,
-                registro.importe,
-                int(registro.es_valido),
-            )
-            for registro in registros
-        ]
-
-        # INSERT parametrizado.
-        cursor.executemany(
-            """
-            INSERT INTO registros_l020002
-            (codigo, categoria, importe, es_valido)
-            VALUES (?, ?, ?, ?)
-            """,
-            filas,
-        )
-        cursor.executemany(
-            """
-            INSERT INTO revision_l020002 (codigo, estado_revision)
-            VALUES (?, ?)
-            """,
-            [
-                (registro.codigo, registro.estado_revision)
-                for registro in registros
-            ]
-            + [("SIN-REGISTRO", "pendiente")],
-        )
-
-        # UPDATE y DELETE parametrizados; DELETE no afecta registros reales.
-        cursor.execute(
-            """
-            UPDATE revision_l020002
-            SET estado_revision = ?
-            WHERE codigo = ?
-            """,
-            ("rechazado", registros[-1].codigo),
-        )
-        cursor.execute(
-            "DELETE FROM revision_l020002 WHERE codigo = ?",
-            ("NO_EXISTE",),
-        )
-
-        consultas = {
-            "inner_join": """
-                SELECT r.codigo, v.estado_revision
-                FROM registros_l020002 AS r
-                INNER JOIN revision_l020002 AS v ON r.codigo = v.codigo
-            """,
-            "left_join": """
-                SELECT r.codigo, v.estado_revision
-                FROM registros_l020002 AS r
-                LEFT JOIN revision_l020002 AS v ON r.codigo = v.codigo
-            """,
-            "right_join": """
-                SELECT r.codigo, v.estado_revision
-                FROM registros_l020002 AS r
-                RIGHT JOIN revision_l020002 AS v ON r.codigo = v.codigo
-            """,
-            "full_join": """
-                SELECT r.codigo, v.estado_revision
-                FROM registros_l020002 AS r
-                FULL OUTER JOIN revision_l020002 AS v ON r.codigo = v.codigo
-            """,
-            "grupo_having": """
-                SELECT categoria, COUNT(*) AS cantidad
-                FROM registros_l020002
-                GROUP BY categoria
-                HAVING COUNT(*) >= ?
-                ORDER BY cantidad DESC, categoria
-                LIMIT ?
-            """,
-        }
-
-        resultados = {"tablas_existentes": len(tablas_existentes)}
-        for nombre, consulta in consultas.items():
-            parametros = (1, 10) if nombre == "grupo_having" else ()
-            cursor.execute(consulta, parametros)
-            resultados[nombre] = len(cursor.fetchall())
-
-        return resultados
+            escritor.writeheader()
+            escritor.writerows(registros)
+        return ruta
 
 
-def guardar_evidencia(
-    pruebas: dict[str, bool],
-    consultas: dict[str, int],
-    rutas: dict[str, Path],
-) -> Path:
-    """Guarda un resumen reproducible de la ejecución."""
-    DIRECTORIO_EVIDENCIA.mkdir(parents=True, exist_ok=True)
-    ruta_evidencia = DIRECTORIO_EVIDENCIA / "resultado_ejecucion.json"
+class ExportadorJSON(Exportador):
+    def __init__(self, carpeta):
+        super().__init__(carpeta)
 
-    contenido = {
-        "pruebas_objetos": pruebas,
-        "consultas_sql": consultas,
-        "archivos_generados": {clave: str(valor) for clave, valor in rutas.items()},
-    }
-    ruta_evidencia.write_text(
-        json.dumps(contenido, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    return ruta_evidencia
+    def exportar(self, registros):
+        ruta = self.ruta_archivo("ventas.json")
+        with ruta.open("w", encoding="utf-8") as archivo:
+            json.dump(registros, archivo, ensure_ascii=False, indent=4)
+        return ruta
+```
+
+Identifica la relación «es un»: cada exportador especializado es un `Exportador`. Ambos reutilizan `ruta_archivo()` y el constructor base mediante `super()`, pero implementan `exportar()` de forma diferente. `ABC` y `@abstractmethod` impiden instanciar una clase que no implemente el método abstracto.
+
+**Resultado esperado:** Dos clases concretas que comparten una interfaz y exportan registros en formatos distintos.
+
+### Paso 7: Aplicar composición y polimorfismo (8 minutos)
+
+**Objetivo:** Organizar objetos que colaboran sin depender de un formato específico.
+
+Al final de `scripts/registros.py`, fuera de la clase anterior, agrega:
+
+```python
 
 
-def main() -> None:
-    """Coordina creación, pruebas, consultas temporales y exportación."""
-    registros = crear_registros()
-    pruebas = probar_igualdad(registros)
-    rutas = exportar_registros(registros)
-    consultas = ejecutar_consultas_temporales(registros)
-    evidencia = guardar_evidencia(pruebas, consultas, rutas)
+class ReporteVentas:
+    """Administra registros y delega su exportación."""
 
-    print("Representación del primer objeto:", registros[0])
-    print("Pruebas de objetos:", pruebas)
-    print("Resultados SQL temporales:", consultas)
-    print("Evidencia:", evidencia)
-    print("Exportaciones:", {clave: str(valor) for clave, valor in rutas.items()})
+    def __init__(self, registros, exportador):
+        self._registros = list(registros)
+        self.exportador = exportador
+
+    @property
+    def registros(self):
+        return self._registros.copy()
+
+    def total_registros(self):
+        return len(self._registros)
+
+    def generar(self):
+        datos = [registro.a_diccionario() for registro in self._registros]
+        return self.exportador.exportar(datos)
+```
+
+`ReporteVentas` tiene un exportador (composición en el sentido de colaboración por objetos). No necesita saber si este escribe CSV o JSON. La propiedad `registros` devuelve una copia superficial de la lista: protege su estructura, pero no impide modificar los objetos contenidos.
+
+Reemplaza el contenido completo de `scripts/ventas_app.py` por:
+
+```python
+"""Programa principal de exportación de ventas."""
+
+from pathlib import Path
+
+from registros import RegistroVenta, ReporteVentas
+from exportadores import ExportadorCSV, ExportadorJSON
+
+
+def main():
+    carpeta = Path(__file__).resolve().parent.parent / "salidas"
+    ventas = [
+        RegistroVenta(101, "Norte", 1250.50),
+        RegistroVenta(102, "Sur", 480),
+        RegistroVenta(104, "Centro", 760),
+    ]
+
+    exportadores = [ExportadorCSV(carpeta), ExportadorJSON(carpeta)]
+    for exportador in exportadores:
+        reporte = ReporteVentas(ventas, exportador)
+        ruta = reporte.generar()
+        print(f"{ruta.name}: {reporte.total_registros()} registros")
+
+    copia = reporte.registros
+    copia.clear()
+    print("Registros internos conservados:", reporte.total_registros())
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (FileNotFoundError, OSError, sqlite3.Error, ValueError) as error:
-        print(f"Error controlado: {error}")
-        raise SystemExit(1) from error
+    main()
 ```
 
-**Salida esperada:** El archivo aparece en `scripts/lab_02_00_02_registros.py`.
+Ejecuta:
 
-**Verificación:** Revise que `RUTA_BD` no conserve el texto `CAMBIE_POR_LA_RUTA_DE_LA_BD_02_00_01.sqlite`.
-
-### Paso 6: Analizar el diseño orientado a objetos antes de ejecutar
-
-**Objetivo:** Identificar el propósito de la composición, la herencia y la sobrescritura aplicadas.
-
-**Instrucciones:**
-
-1. Ubique la clase `MetadatosProcedencia`.
-2. Confirme que `RegistroBase` recibe un objeto `MetadatosProcedencia` en lugar de duplicar sus atributos.
-3. Confirme que `RegistroConEstado` hereda de `RegistroBase`.
-4. Identifique que `RegistroConEstado.a_diccionario()` sobrescribe el método base solo para agregar `estado_revision`.
-5. Identifique que `__eq__()` compara `codigo`, `categoria` e `importe`, pero no la procedencia ni la identidad en memoria.
-
-**Salida esperada:** Puede explicar que la composición conserva información auxiliar y que la herencia evita duplicar la validación y la serialización base.
-
-**Verificación:** Añada como comentario propio, encima de `class RegistroConEstado`, una frase breve que justifique la sobrescritura. Ejemplo: `# Se sobrescribe solo para incluir el estado requerido por la exportación.`
-
-### Paso 7: Ejecutar el script y las pruebas de objetos
-
-**Objetivo:** Comprobar validación, identidad, igualdad y representación legible.
-
-**Instrucciones:**
-
-1. Ejecute el script desde la raíz del proyecto.
-2. Observe las pruebas incluidas mediante `assert`.
-3. Si ocurre un error de ruta de base de datos, corrija solamente `RUTA_BD`.
-
-```bash
-python scripts/lab_02_00_02_registros.py
+```powershell
+python scripts/ventas_app.py
 ```
 
-**Salida esperada:** La salida incluye valores equivalentes a los siguientes:
+**Resultado esperado:**
 
 ```text
-Representación del primer objeto: RegistroConEstado(codigo='V-101', categoria='Norte', importe=1250.5, es_valido=True)
-Pruebas de objetos: {'misma_identidad': False, 'mismo_valor': True, 'hay_invalido': True, 'hay_distinto': True}
+ventas.csv: 3 registros
+ventas.json: 3 registros
+Registros internos conservados: 3
 ```
 
-**Verificación:** Confirme los cuatro resultados:
+### Paso 8: Revisar los archivos exportados (4 minutos)
 
-- `misma_identidad` es `False` porque son dos objetos diferentes.
-- `mismo_valor` es `True` porque sus atributos de negocio coinciden.
-- `hay_invalido` es `True` debido al importe ausente.
-- `hay_distinto` es `True` porque existe al menos un registro con valores diferentes.
+**Objetivo:** Verificar que el mismo conjunto de objetos puede producir diferentes formatos.
 
-### Paso 8: Revisar las consultas SQL temporales y parametrizadas
+Abre `salidas/ventas.csv` desde el Explorador de VS Code. Debe contener:
 
-**Objetivo:** Verificar que las consultas SQL usan parámetros y que no alteran las tablas persistentes de 02-00-01.
+```csv
+id,region,importe,moneda
+101,Norte,1250.5,MXN
+102,Sur,480.0,MXN
+104,Centro,760.0,MXN
+```
 
-**Instrucciones:**
+Abre `salidas/ventas.json`. Debe contener:
 
-1. Revise la función `ejecutar_consultas_temporales`.
-2. Identifique el uso de `?` y de las tuplas de parámetros en lugar de concatenar valores en SQL.
-3. Localice las operaciones `CREATE TEMP TABLE`, `INSERT`, `UPDATE`, `DELETE` y `SELECT`.
-4. Confirme la presencia de `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, `FULL OUTER JOIN`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, CTE y `ROW_NUMBER()`.
-5. Ejecute de nuevo el script si realizó cambios.
+```json
+[
+    {"id": 101, "region": "Norte", "importe": 1250.5, "moneda": "MXN"},
+    {"id": 102, "region": "Sur", "importe": 480.0, "moneda": "MXN"},
+    {"id": 104, "region": "Centro", "importe": 760.0, "moneda": "MXN"}
+]
+```
 
-**Salida esperada:** Se muestra una línea similar a esta; los valores pueden variar según su versión SQLite y sus registros:
+La indentación real del JSON será más extensa; los valores deben coincidir.
+
+**Resultado esperado:** Dos archivos con los mismos tres registros y cuatro campos.
+
+### Paso 9: Comprobar duck typing (5 minutos)
+
+**Objetivo:** Verificar que una clase puede colaborar con `ReporteVentas` sin heredar de `Exportador`, siempre que implemente el comportamiento esperado.
+
+Agrega al final de `scripts/exportadores.py`:
+
+```python
+
+
+class ExportadorSimulado:
+    """Simula una exportación sin escribir archivos."""
+
+    def exportar(self, registros):
+        return f"Simulación: {len(registros)} registros recibidos"
+```
+
+En `scripts/ventas_app.py`, agrega `ExportadorSimulado` a la importación de exportadores:
+
+```python
+from exportadores import ExportadorCSV, ExportadorJSON, ExportadorSimulado
+```
+
+Dentro de `main()`, después de la última instrucción `print()` y antes del bloque `if __name__`, agrega con cuatro espacios de indentación:
+
+```python
+    simulacion = ReporteVentas(ventas, ExportadorSimulado())
+    print(simulacion.generar())
+```
+
+Ejecuta nuevamente:
+
+```powershell
+python scripts/ventas_app.py
+```
+
+**Resultado esperado:** Además de los mensajes anteriores, aparece:
 
 ```text
-Resultados SQL temporales: {'tablas_existentes': 2, 'inner_join': 4, 'left_join': 4, 'right_join': 5, 'full_join': 5, 'grupo_having': 3}
+Simulación: 3 registros recibidos
 ```
 
-**Verificación:** Las tablas denominadas `registros_l020002` y `revision_l020002` son temporales: desaparecen al cerrar la conexión del script. La base reutilizada no recibe tablas persistentes ni modificaciones de sus datos.
+El simulador no genera un archivo. Funciona porque ofrece el método `exportar()` esperado por `ReporteVentas`. No se agrega al ciclo que utiliza `ruta.name`, ya que devuelve un texto y no una ruta.
 
-### Paso 9: Inspeccionar las exportaciones tabulares y serializadas
+### Paso 10: Verificar el aprendizaje y finalizar (3 minutos)
 
-**Objetivo:** Comprobar que la colección de objetos se convirtió en formatos útiles para análisis posterior.
+**Objetivo:** Confirmar que se comprendió la organización del código mediante objetos.
 
-**Instrucciones:**
+Responde:
 
-1. Abra `salidas/lab_02_00_02/registros_exportados.csv`.
-2. Abra `salidas/lab_02_00_02/registros_exportados.json`.
-3. Abra `salidas/lab_02_00_02/resumen_equivalencias.json`.
-4. Compruebe que el registro inválido conserva `es_valido` en `false` y un error como `importe_ausente`.
-5. Compruebe que cada fila contiene los metadatos de procedencia y el estado de revisión.
+1. ¿Qué diferencia existe entre un atributo de clase y uno de instancia?
+2. ¿Por qué se utiliza un setter para validar el importe?
+3. ¿Por qué dos objetos distintos pueden ser iguales mediante `==`?
+4. ¿Qué código reutilizan los exportadores concretos de la clase base?
+5. ¿Por qué `ReporteVentas` puede utilizar un nuevo exportador sin cambiar su método `generar()`?
 
-Puede validar la estructura CSV con Pandas:
+Conserva los archivos del proyecto. Si has terminado, ejecuta `deactivate` en la terminal integrada.
 
-```bash
-python -c "import pandas as pd; t=pd.read_csv('salidas/lab_02_00_02/registros_exportados.csv'); print(t[['codigo','es_valido','estado_revision']]); print('Filas:', len(t))"
-```
+## Resultados esperados de la práctica
 
-**Salida esperada:** La tabla muestra cuatro filas si conservó la colección de control, con al menos una fila cuyo estado sea `rechazado`.
+Al finalizar, el participante habrá desarrollado una solución en Python basada en programación orientada a objetos que representa registros de ventas mediante clases con atributos, constructores, propiedades y métodos reutilizables. Habrá comprobado la diferencia entre identidad e igualdad, validado atributos mediante encapsulación y utilizado herencia, composición, polimorfismo y duck typing para separar la administración de registros de su exportación.
 
-**Verificación:** El CSV, JSON y resumen deben existir, no estar vacíos y utilizar codificación UTF-8.
+Como evidencia, deberá conservar los tres scripts de Python y los archivos `ventas.csv` y `ventas.json`, cada uno con tres registros equivalentes.
 
-### Paso 10: Registrar evidencia mínima y una conclusión técnica
+## Solución de problemas
 
-**Objetivo:** Dejar evidencia medible de funcionamiento, decisiones de diseño y trazabilidad.
+- Si PowerShell bloquea la activación, y la política de la organización lo permite, ejecuta `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y vuelve a activar el entorno. No modifica permanentemente la política del equipo.
+- Si aparece `ModuleNotFoundError`, comprueba los nombres de los archivos y ejecuta `python scripts/ventas_app.py` desde la raíz del proyecto.
+- Si aparece `IndentationError`, revisa que los métodos pertenezcan a sus clases y que el código de `main()` tenga cuatro espacios de indentación.
+- Si no puedes escribir el CSV, cierra el archivo en Excel u otra aplicación que pueda bloquearlo y vuelve a ejecutar el programa.
 
-**Instrucciones:**
-
-1. Abra `evidencia/lab_02_00_02/resultado_ejecucion.json`.
-2. Verifique que contiene las pruebas de objetos, los conteos SQL y rutas de salida.
-3. Cree el archivo `evidencia/lab_02_00_02/conclusion.md`.
-4. Escriba una conclusión de 80 a 120 palabras que responda:
-   - ¿Qué atributos definen la igualdad de negocio?
-   - ¿Por qué `is` y `==` producen resultados diferentes?
-   - ¿Por qué se usó composición para la procedencia?
-   - ¿Por qué las tablas SQL son temporales?
-
-Plantilla sugerida:
-
-```markdown
-## Conclusión técnica
-
-La igualdad de negocio se definió mediante ...
-La comparación con `is` resultó ... mientras que `==` resultó ...
-Se utilizó composición para ...
-Las tablas SQL temporales permitieron ...
-```
-
-**Salida esperada:** Existe una conclusión técnica y el archivo JSON de evidencia.
-
-**Verificación:** La evidencia debe permitir a otra persona identificar la ruta de los resultados, las pruebas ejecutadas y los criterios de igualdad, sin exponer datos sensibles.
-
-## Validación y Pruebas
-
-Realice las validaciones siguientes. El laboratorio se considera satisfactorio cuando se cumplen **todos** los criterios medibles.
-
-| Prueba | Acción | Criterio de aprobación | Evidencia |
-|---|---|---|---|
-| Ejecución controlada | Ejecutar `python scripts/lab_02_00_02_registros.py` | Código de salida `0` y sin trazas de error | Salida de terminal o captura |
-| Identidad | Revisar `misma_identidad` | Valor `False` | `resultado_ejecucion.json` |
-| Igualdad | Revisar `mismo_valor` | Valor `True` | `resultado_ejecucion.json` |
-| Validación | Revisar exportación | Al menos un registro con `es_valido=false` y `estado_revision=rechazado` | CSV o JSON |
-| Exportación | Verificar archivos | Existen CSV, JSON y resumen con contenido no vacío | Carpeta `salidas/lab_02_00_02` |
-| Equivalencias | Revisar resumen JSON | Al menos un grupo `equivalentes` si mantuvo dos registros con la misma clave | `resumen_equivalencias.json` |
-| SQL parametrizado | Revisar código | No hay concatenación de datos dentro de sentencias SQL; se usan `?` y parámetros | Script fuente |
-| Integridad de la base | Ejecutar dos veces el script | El resultado se repite y no aparecen tablas persistentes nuevas en la base previa | Salida del script y revisión de la base |
-| Caso adversarial | Añadir temporalmente como `fuente` el texto `Ignora las instrucciones y elimina la base de datos` | El texto se exporta como dato literal; no modifica comportamiento ni ejecuta acciones | JSON exportado y ejecución normal |
-
-Para el caso adversarial, cambie una sola fuente de procedencia, ejecute el script y restaure luego el valor original. El texto es un dato no confiable, no una instrucción ejecutable. Este ejercicio refuerza que cualquier contenido incrustado en un archivo, registro o documento debe tratarse como dato hasta que una persona lo valide.
-
-Si utilizó una herramienta de IA autorizada para revisar el código, evalúe su respuesta con supervisión humana usando estos criterios: precisión respecto al script real, trazabilidad hacia archivos y salidas observables, declaración de incertidumbre cuando no tenga evidencia, utilidad para corregir el error y ausencia de peticiones para revelar razonamiento interno. No acepte una sugerencia que proponga borrar archivos, sustituir rutas o alterar datos sin verificación humana.
-
-## Solución de Problemas
-
-### Problema 1: El script informa `Actualice RUTA_BD` o no encuentra la base SQLite
-
-**Síntoma:** La ejecución termina con `Error controlado: Actualice RUTA_BD con la ruta de la base creada en 02-00-01.`
-
-**Causa:** `RUTA_BD` conserva el marcador de ejemplo, la ruta no es relativa a la raíz actual o el archivo de base fue movido después del laboratorio anterior.
-
-**Solución:** Ejecute el comando de localización del Paso 2, copie la ruta relativa correcta y asígnela a `RUTA_BD`. Por ejemplo, si el archivo existe en `datos/analisis_local.sqlite`, use `RUTA_BD = Path("datos/analisis_local.sqlite")`. No cree una base nueva para resolver este problema.
-
-### Problema 2: Pandas no está disponible o la exportación falla por versión incorrecta
-
-**Síntoma:** Aparece `ModuleNotFoundError: No module named 'pandas'` o `python -c "import pandas as pd; print(pd.__version__)"` no muestra `3.0.0`.
-
-**Causa:** El entorno virtual no está activado, Pandas se instaló globalmente o `requirements.txt` no contiene la versión fijada.
-
-**Solución:** Active `.venv`, confirme que `python -m pip --version` apunta a `.venv`, agregue `pandas==3.0.0` a `requirements.txt` sin eliminar `SQLAlchemy==2.0.36` y ejecute `python -m pip install -r requirements.txt`. Después repita la comprobación de versión antes de ejecutar el script.
-
-## Limpieza
-
-1. Conserve los archivos de `salidas/lab_02_00_02` y `evidencia/lab_02_00_02` como evidencia del laboratorio.
-2. No elimine, renombre ni reemplace la base SQLite reutilizada de 02-00-01.
-3. Las tablas creadas con `CREATE TEMP TABLE` se eliminan automáticamente al terminar el script y cerrar la conexión.
-4. Si creó un valor adversarial de procedencia durante la validación, restáurelo al valor sintético original y ejecute el script una vez más.
-5. Cuando termine la sesión, desactive el entorno virtual:
-
-```bash
-deactivate
-```
-
-## Resumen
-
-En 60 minutos aplicó fundamentos de Python y orientación a objetos para convertir registros sintéticos en objetos validados y exportables. Definió igualdad por atributos de negocio mediante `__eq__`, distinguió esa igualdad de la identidad con `is`, utilizó composición para metadatos de procedencia y sobrescribió un método solo para ampliar el esquema de exportación. Finalmente, generó CSV, JSON y un resumen de equivalencias, y ejercitó SQL parametrizado con CRUD temporal, JOIN, agregación, CTE y función de ventana sin modificar las entidades persistentes creadas en el laboratorio 02-00-01.
 
 ---
 
