@@ -1834,10 +1834,6 @@ def conectar(solo_lectura=False):
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/crear_bd.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
 
-```powershell
-python scripts/crear_bd.py
-```
-
 Contenido del archivo:
 
 ```python
@@ -1854,7 +1850,8 @@ with conectar() as con, con:
         pedido_id INTEGER PRIMARY KEY,
         cliente_id INTEGER NOT NULL REFERENCES clientes(cliente_id),
         producto_id INTEGER NOT NULL REFERENCES productos(producto_id),
-        fecha_pedido TEXT NOT NULL, total REAL NOT NULL CHECK(total >= 0),
+        fecha_pedido TEXT NOT NULL, 
+        total REAL NOT NULL CHECK(total >= 0),
         estado TEXT NOT NULL CHECK(estado IN ('completado','pendiente','cancelado')))""")
     con.executemany("INSERT OR IGNORE INTO clientes VALUES (?,?,?,?)", [
         (1,'Ana','Norte',None), (2,'Luis','Sur','5550102'),
@@ -1878,6 +1875,10 @@ with conectar() as con, con:
         print(tabla, con.execute(f"SELECT COUNT(*) FROM {tabla}").fetchone()[0])
 ```
 
+```powershell
+python scripts/crear_bd.py
+```
+
 **Resultado esperado:** `clientes 5`, `productos 6`, `pedidos 9`. La lista de nombres de tabla es fija y no proviene del usuario. Los importes representan totales de pedidos; no necesariamente coinciden con el precio unitario. Reejecutar no duplica claves existentes; no restaura modificaciones previas.
 
 ### Paso 5: Consultar y filtrar registros (10 min)
@@ -1885,10 +1886,6 @@ with conectar() as con, con:
 **Objetivo:** Practicar SELECT, WHERE, operadores y NULL.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/consultas.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/consultas.py
-```
 
 Contenido del archivo:
 
@@ -1911,6 +1908,10 @@ with conectar(True) as con:
         print(titulo, con.execute(sql).fetchall())
 ```
 
+```powershell
+python scripts/consultas.py
+```
+
 **Resultado esperado:** AND: 101, 102, 103, 104, 106; OR y NOT: 1, 3, 5; IN: 105, 108, 109; BETWEEN: 102, 103, 104, 109; LIKE: Ana; NULL: Ana, Omar, Luz; No NULL: Luis, Eva. Explica que NULL no equivale a cero ni a texto vacío.
 
 ### Paso 6: Ejecutar CRUD y transacciones (12 min)
@@ -1918,10 +1919,6 @@ with conectar(True) as con:
 **Objetivo:** Insertar, consultar, actualizar y eliminar un cliente de prueba sin alterar los datos iniciales.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/crud.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/crud.py
-```
 
 Contenido del archivo:
 
@@ -1947,6 +1944,10 @@ with conectar() as con:
     print('Clientes finales:', con.execute("SELECT COUNT(*) FROM clientes").fetchone()[0])
 ```
 
+```powershell
+python scripts/crud.py
+```
+
 **Resultado esperado:** INSERT: Prueba, Norte; UPDATE: Sur; DELETE: 0; cliente temporal: 0; clientes finales: 5. La segunda transacción revierte ambas operaciones. Antes de UPDATE o DELETE reales, verificar el WHERE con SELECT y contar filas afectadas.
 
 ### Paso 7: Combinar tablas mediante JOIN (15 min)
@@ -1954,10 +1955,6 @@ with conectar() as con:
 **Objetivo:** Comparar INNER, LEFT, RIGHT, FULL OUTER y CROSS JOIN, y detectar registros sin relación.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/joins.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/joins.py
-```
 
 Contenido del archivo:
 
@@ -1980,6 +1977,10 @@ with conectar(True) as con:
         print(titulo, len(filas), filas)
 ```
 
+```powershell
+python scripts/joins.py
+```
+
 **Resultado esperado:** INNER y tres tablas: 9 filas; LEFT, RIGHT y FULL: 10 filas; CROSS: 30 combinaciones; sin pedidos: Omar; sin ventas completadas: Omar y Luz. RIGHT y FULL coinciden aquí con LEFT porque las claves foráneas impiden pedidos huérfanos. Cambia temporalmente el filtro de estado del ON al WHERE y observa cómo desaparecen clientes sin coincidencia; restaura el código.
 
 ### Paso 8: Agrupar y ordenar resultados (12 min)
@@ -1987,10 +1988,6 @@ with conectar(True) as con:
 **Objetivo:** Calcular facturación y aplicar el orden lógico de una consulta.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/agregaciones.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/agregaciones.py
-```
 
 Contenido del archivo:
 
@@ -2020,6 +2017,10 @@ with conectar(True) as con:
         FROM pedidos WHERE estado='completado'""").fetchone())
 ```
 
+```powershell
+python scripts/agregaciones.py
+```
+
 **Resultado esperado:** Ana 1100, Luis 900, Eva 600, Omar 0, Luz 0. Mayor gasto: Ana. Indicadores: 6 pedidos, suma 2600, promedio aproximado 433.33, mínimo 100 y máximo 600. Identifica el orden FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. COUNT(p.pedido_id) no cuenta NULL.
 
 ### Paso 9: Convertir tipos SQL y Python (8 min)
@@ -2027,10 +2028,6 @@ with conectar(True) as con:
 **Objetivo:** Comprobar afinidades y convertir fechas, números y valores nulos.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/tipos.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/tipos.py
-```
 
 Contenido del archivo:
 
@@ -2052,6 +2049,10 @@ with conectar(True) as con:
     print('Tipos reales:', con.execute("SELECT typeof(total),typeof(fecha_pedido) FROM pedidos WHERE pedido_id=101").fetchone())
 ```
 
+```powershell
+python scripts/tipos.py
+```
+
 **Resultado esperado:** INTEGER → int; REAL → float; TEXT → str; NULL → None; BLOB → bytes. SQLite almacena fechas ISO como TEXT en este esquema; `date.fromisoformat` devuelve date. Los booleanos suelen representarse como INTEGER 0/1; SQLite no posee un tipo booleano o fecha dedicado. NUMERIC es una afinidad, no un tipo Python único. REAL se usa aquí con fines didácticos; para dinero exacto en producción conviene almacenar centavos enteros.
 
 ### Paso 10: Construir CTE (10 min)
@@ -2059,10 +2060,6 @@ with conectar(True) as con:
 **Objetivo:** Separar cálculos en etapas mediante WITH y CTE encadenadas.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/cte.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/cte.py
-```
 
 Contenido del archivo:
 
@@ -2088,6 +2085,10 @@ with conectar(True) as con:
     print('Meses:', con.execute(sql).fetchall())
 ```
 
+```powershell
+python scripts/cte.py
+```
+
 **Resultado esperado:** Cliente 1: 1100. Enero 1000, febrero 900, marzo 700; promedio mensual 866.67 aproximadamente. La CTE existe solo durante la consulta.
 
 ### Paso 11: Aplicar funciones de ventana (15 min)
@@ -2095,10 +2096,6 @@ with conectar(True) as con:
 **Objetivo:** Numerar pedidos, clasificar productos y calcular acumulados y variaciones sin colapsar filas.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/ventanas.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/ventanas.py
-```
 
 Contenido del archivo:
 
@@ -2137,6 +2134,10 @@ with conectar(True) as con:
     print('Ventanas:', con.execute(sql).fetchall())
 ```
 
+```powershell
+python scripts/ventanas.py
+```
+
 **Resultado esperado:** 9 pedidos numerados por cliente. Ranking Tecnología: Monitor 1200, Teclado 400, Mouse 100; Oficina: Mesa 500, Silla 400, Lampara 0. Acumulados: 1000, 1900, 2600; variaciones: None, -100, -200. LAG devuelve NULL cuando no existe periodo anterior. DENSE_RANK comparte posición en empates; para comprobarlo cambia temporalmente ORDER BY ventas DESC a ORDER BY (ventas > 0) DESC y observa posiciones compartidas; restaura la consulta.
 
 ### Paso 12: Parametrizar y proteger consultas (13 min)
@@ -2144,10 +2145,6 @@ with conectar(True) as con:
 **Objetivo:** Usar parámetros, validar entradas, recuperar filas y comprobar acceso de solo lectura.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/seguridad.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/seguridad.py
-```
 
 Contenido del archivo:
 
@@ -2178,6 +2175,10 @@ with conectar(True) as con:
         print('Escritura bloqueada: conexion de solo lectura')
 ```
 
+```powershell
+python scripts/seguridad.py
+```
+
 **Resultado esperado:** Primera Ana, restantes Eva; pedidos 101, 106, 104, 102, 103 (orden por total y clave); entrada literal: []; escritura bloqueada. No ejecutar concatenaciones inseguras. Los parámetros protegen valores, no nombres de tablas; estos deben seleccionarse de una lista permitida. En producción no mostrar errores internos al usuario y aplicar permisos mínimos.
 
 ### Paso 13: Consultar con SQLAlchemy (8 min)
@@ -2185,10 +2186,6 @@ with conectar(True) as con:
 **Objetivo:** Crear un motor y ejecutar SQL parametrizado mediante text y mappings.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/motor.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/motor.py
-```
 
 Contenido del archivo:
 
@@ -2207,6 +2204,10 @@ finally:
     motor.dispose()
 ```
 
+```powershell
+python scripts/motor.py
+```
+
 **Resultado esperado:** 1 Ana Norte y 3 Eva Norte. SQLAlchemy permite configurar otros motores mediante URL y controlador apropiados; no se instala ni conecta otro servidor en esta práctica. En sistemas reales usar variables de entorno para credenciales; el motor no garantiza que todo SQL sea portable.
 
 ### Paso 14: Recuperar resultados con pandas (7 min)
@@ -2214,10 +2215,6 @@ finally:
 **Objetivo:** Cargar el resultado de SQL en un DataFrame sin adelantar análisis estadístico.
 
 **Instrucciones:** En el explorador de VS Code, crea `scripts/exportar.py`, pega el código y guarda con Ctrl+S. Desde la terminal integrada PowerShell, ejecuta desde la raíz del proyecto:
-
-```powershell
-python scripts/exportar.py
-```
 
 Contenido del archivo:
 
@@ -2237,6 +2234,11 @@ ruta = RAIZ / 'salidas' / 'facturacion_clientes.csv'
 df.to_csv(ruta,index=False,encoding='utf-8')
 print(ruta.name)
 ```
+
+```powershell
+python scripts/exportar.py
+```
+
 
 **Resultado esperado:** DataFrame de 5 filas y 2 columnas; Ana 1100, Luis 900, Eva 600, Omar 0, Luz 0. CSV con encabezados nombre,facturacion y cinco registros. SQL realiza los cálculos; pandas solo recupera y exporta.
 
