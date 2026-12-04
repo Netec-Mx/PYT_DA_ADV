@@ -503,1014 +503,473 @@ No elimines valores extremos ni sustituyas ausencias solo para obtener los resul
 | Complejidad | Difícil |
 | Nivel de Bloom | Aplicar |
 
-## Descripción General
+### Descripción general
 
-En este laboratorio se reutiliza el conjunto sintético explorado en el laboratorio 03-00-01 para estimar, mediante bootstrapping, la distribución muestral de una media y un intervalo de confianza empírico. También se ajustan modelos de regresión lineal y logística con variables justificadas por la exploración previa, se interpretan coeficientes en sus unidades y se comparan resultados al incluir o excluir un caso extremo. Los resultados preparados se guardan para su reutilización en el pipeline de preparación de datos del módulo 4.
+Una empresa desea estimar el gasto mensual de sus clientes, comprender los factores asociados al importe de compra y estudiar el abandono del servicio. Se simulará una población conocida para comparar métodos de muestreo y estimar incertidumbre. Después se ajustarán dos regresiones y se evaluarán sobre datos no utilizados en el ajuste. Los datos son sintéticos y no representan clientes reales.
 
-## Objetivos de Aprendizaje
+### Objetivos de aprendizaje
 
-- [ ] Aplicar bootstrapping con NumPy para estimar la distribución muestral de la media de una variable numérica.
-- [ ] Construir e interpretar un intervalo de confianza empírico basado en percentiles.
-- [ ] Ajustar una regresión lineal simple, interpretar intercepto, pendiente, predicciones y residuos.
-- [ ] Crear una variable binaria documentada y ajustar una regresión logística para interpretar probabilidades y razones de momios.
-- [ ] Comparar el efecto de un caso extremo sobre estadísticas, intervalos y coeficientes sin establecer relaciones causales.
+- Distinguir población, muestra, error de muestreo y sesgo; comparar métodos de selección.
+- Estimar distribuciones muestrales de la media y mediana mediante bootstrap con NumPy.
+- Calcular e interpretar intervalos de confianza clásicos y bootstrap.
+- Diferenciar variables discretas, continuas y binarias y elegir la regresión adecuada.
+- Ajustar regresión lineal múltiple con Statsmodels, interpretar coeficientes y diagnosticar residuos.
+- Ajustar regresión logística con Scikit-learn e interpretar probabilidades, log-odds y odds ratios.
+- Evaluar modelos sobre datos no vistos, comparar subgrupos y documentar supuestos, sesgos y limitaciones.
 
-## Prerrequisitos
+### Prerrequisitos
 
-**Conocimientos necesarios**
+- Haber revisado las secciones 3.1 y 3.2; se recomienda haber realizado la práctica 3.1.
+- Permisos de escritura y acceso a Internet para instalar paquetes.
+- No se necesitan archivos de prácticas anteriores.
 
-- Análisis exploratorio realizado en el laboratorio 03-00-01.
-- Media, mediana, dispersión, histogramas, boxplots, correlación de Pearson y detección de valores atípicos.
-- Muestreo con reemplazo, percentiles e interpretación básica de intervalos de confianza.
-- Uso básico de `NumPy`, `pandas`, `Matplotlib`, `Seaborn` y cuadernos Jupyter.
-- Fundamentos de regresión lineal y logística: variable predictora, variable objetivo, coeficiente, probabilidad y residuo.
+### Conocimientos requeridos
 
-**Acceso necesario**
+- Python: funciones, estructuras de datos, importaciones y ejecución de scripts.
+- Lectura de CSV, selección de columnas de DataFrame y operaciones numéricas básicas.
+- Media, mediana, desviación estándar, correlación y lectura de gráficos.
+- Uso básico de VS Code, PowerShell y entornos virtuales. Las fórmulas nuevas se explican durante la práctica.
 
-- Directorio raíz del proyecto del curso.
-- Entorno virtual `.venv` creado previamente por el estudiante.
-- Salidas o conjunto tabular sintético persistido durante el laboratorio 03-00-01.
-- JupyterLab o Visual Studio Code configurado con el intérprete de `.venv`.
-- Permiso de escritura en las carpetas `notebooks`, `salidas` y `evidencia`.
+### Software requerido
 
-No se utilizan datos reales, PII, tokens, credenciales, servicios externos, contenedores ni puertos HTTP en este laboratorio.
+| Componente | Versión |
+|---|---|
+| Windows | 10 u 11 |
+| Python | 3.12.1 |
+| VS Code | Versión estable y extensión Python de Microsoft |
+| PowerShell | Externo para preparar carpeta; integrado para el resto |
+| pandas | 2.2.3 |
+| numpy | 2.3.5 |
+| scipy | 1.17.0 |
+| matplotlib | 3.10.8 |
+| seaborn | 0.13.2 |
+| statsmodels | 0.14.6 |
+| scikit-learn | 1.8.0 |
 
-## Entorno de Laboratorio
+### Resultado esperado
 
-| Componente | Versión exacta | Arquitectura o edición | Fuente oficial |
-|---|---:|---|---|
-| Python | 3.12.11 | 64 bits | https://www.python.org/downloads/release/python-31211/ |
-| NumPy | 2.2.6 | Paquete Python multiplataforma | https://numpy.org/doc/2.2/ |
-| pandas | 3.0.0 | Paquete Python multiplataforma | https://pandas.pydata.org/docs/ |
-| scikit-learn | 1.7.0 | Paquete Python multiplataforma | https://scikit-learn.org/1.7/ |
-| Matplotlib | 3.10.3 | Paquete Python multiplataforma | https://matplotlib.org/stable/ |
-| Seaborn | 0.13.2 | Paquete Python multiplataforma | https://seaborn.pydata.org/ |
-| JupyterLab | 4.3.4 | Paquete Python multiplataforma | https://jupyterlab.readthedocs.io/en/stable/ |
-| Visual Studio Code | 1.96.2 | Edición de 64 bits | https://code.visualstudio.com/updates/v1_96 |
-| pip | 24.3.1 | Paquete Python multiplataforma | https://pip.pypa.io/en/stable/news/ |
+El participante generará una población sintética de 1,000 clientes y comparará cuatro muestras de 100 registros. Obtendrá distribuciones bootstrap de la media y mediana, intervalos de confianza y una comparación del efecto del sesgo de selección. Ajustará modelos lineal y logístico, interpretará sus coeficientes y evaluará errores y discriminación sobre datos de prueba. Entregará tablas CSV, gráficos PNG, resúmenes de modelos y un informe Markdown con conclusiones y limitaciones. No se pretende demostrar causalidad ni desplegar modelos.
 
-El laboratorio no requiere Microsoft 365 Copilot, Copilot Chat, Microsoft Designer, Microsoft Planner ni otra herramienta de IA. Por tanto, no se requiere licencia, configuración ni autenticación para esos productos.
+## Instrucciones de la práctica
 
-> **Nota de reproducibilidad:** use el estado aleatorio global `RANDOM_STATE_CURSO = 3102`. Un `prompt` es una instrucción temporal enviada a un sistema conversacional; no equivale a un mensaje de sistema ni a una configuración persistente de un asistente. Este laboratorio no depende de asistentes de IA para calcular, interpretar ni validar resultados.
+### Paso 1: Crear el proyecto y abrir VS Code (5 min)
 
-Desde la raíz del proyecto, active el entorno virtual existente.
+**Objetivo:** Preparar un proyecto independiente.
 
-**Windows PowerShell:**
+En PowerShell externo, desde la ubicación de las prácticas:
 
 ```powershell
+New-Item -ItemType Directory -Path practica_3_2
+Set-Location practica_3_2
+code .
+```
+
+A partir de aquí realiza todo en VS Code. Abre Terminal > Nueva terminal y verifica con `Get-Location` que estás en la carpeta del proyecto y que la terminal es PowerShell.
+
+**Resultado esperado:** VS Code abierto en `practica_3_2`.
+
+### Paso 2: Configurar el entorno (12 min)
+
+**Objetivo:** Aislar y verificar dependencias.
+
+En la terminal integrada:
+
+```powershell
+python --version
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -c "import sys; print(sys.executable)"
 ```
 
-**macOS o Linux:**
+Verifica Python 3.12.1. Selecciona `.venv\Scripts\python.exe` mediante Ctrl+Shift+P > Python: Select Interpreter. Crea `requirements.txt` desde el explorador de VS Code:
 
-```bash
-source .venv/bin/activate
+```text
+pandas==2.2.3
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+seaborn==0.13.2
+statsmodels==0.14.6
+scikit-learn==1.8.0
 ```
-
-Instale o alinee únicamente las dependencias requeridas dentro de `.venv`:
-
-```bash
-python -m pip install --upgrade pip==24.3.1
-python -m pip install numpy==2.2.6 pandas==3.0.0 scikit-learn==1.7.0 matplotlib==3.10.3 seaborn==0.13.2 jupyterlab==4.3.4
-```
-
-Compruebe versiones:
-
-```bash
-python -c "import sys, numpy, pandas, sklearn, matplotlib, seaborn; print('Python:', sys.version); print('NumPy:', numpy.__version__); print('pandas:', pandas.__version__); print('scikit-learn:', sklearn.__version__); print('Matplotlib:', matplotlib.__version__); print('Seaborn:', seaborn.__version__)"
-```
-
-## Instrucciones Paso a Paso
-
-### Paso 1: Crear la estructura del laboratorio
-
-**Objetivo:** Crear únicamente las carpetas y el cuaderno necesarios para el laboratorio actual, sin modificar los artefactos de 03-00-01.
-
-**Instrucciones:**
-
-1. Sitúese en la raíz del proyecto del curso.
-2. Conserve sin cambios la base SQLite, las carpetas y las salidas de laboratorios anteriores.
-3. Cree las carpetas de salida y evidencia para este laboratorio.
-4. Cree el cuaderno `notebooks/lab_03_00_02_bootstrap_regresiones.ipynb`.
-
-**Windows PowerShell:**
 
 ```powershell
-New-Item -ItemType Directory -Force -Path notebooks, salidas/lab_03_00_02, evidencia/lab_03_00_02
-New-Item -ItemType File -Force -Path notebooks/lab_03_00_02_bootstrap_regresiones.ipynb
+python -m pip install -r requirements.txt
+python -m pip check
+python -c "import numpy, pandas, scipy, matplotlib, seaborn, statsmodels, sklearn; print('Importaciones correctas')"
 ```
 
-**macOS o Linux:**
+Crea las carpetas `datos`, `scripts` y `salidas` desde el explorador de VS Code.
 
-```bash
-mkdir -p notebooks salidas/lab_03_00_02 evidencia/lab_03_00_02
-touch notebooks/lab_03_00_02_bootstrap_regresiones.ipynb
-```
+**Resultado esperado:** Entorno activo, importaciones correctas y sin conflictos reportados por pip.
 
-**Salida esperada:** Existen las carpetas `salidas/lab_03_00_02` y `evidencia/lab_03_00_02`, junto con el cuaderno indicado.
+### Paso 3: Generar la población sintética (10 min)
 
-**Verificación:**
-
-```bash
-python -c "from pathlib import Path; print(Path('notebooks/lab_03_00_02_bootstrap_regresiones.ipynb').exists()); print(Path('salidas/lab_03_00_02').exists())"
-```
-
-### Paso 2: Abrir el cuaderno y documentar el contexto
-
-**Objetivo:** Establecer un cuaderno reproducible con trazabilidad de datos, decisiones y resultados.
+**Objetivo:** Disponer de datos reproducibles con objetivos continuo y binario.
 
 **Instrucciones:**
 
-1. Abra `notebooks/lab_03_00_02_bootstrap_regresiones.ipynb` en JupyterLab o Visual Studio Code.
-2. Seleccione el kernel asociado a `.venv`.
-3. Agregue una primera celda Markdown con su nombre, fecha, identificador del laboratorio y la frase exacta: `Datos sintéticos; no contiene PII real.`
-4. Agregue una segunda celda Markdown titulada `Pregunta analítica`.
-5. Escriba la pregunta: **“¿Cuál es la media estimada de ventas del conjunto explorado y cómo se asocia la inversión publicitaria con las ventas y con la probabilidad estimada de ventas altas?”**
+La semilla fija reproduce los datos. `gasto_mensual` e `importe_compra` son continuas; visitas, meses, uso y reclamos son discretas; abandono es binaria (1 = abandono). Canal es categórica. La probabilidad simulada no se guarda como predictor para evitar fuga de información.
 
-**Salida esperada:** El cuaderno contiene contexto, pregunta analítica y usa el entorno virtual correcto.
-
-**Verificación:** Ejecute esta celda de código:
+Desde el explorador de VS Code crea `scripts/generar.py` y guarda el siguiente código:
 
 ```python
-import sys
-print(sys.executable)
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+raiz = Path(__file__).resolve().parent.parent
+rng = np.random.default_rng(42)
+n = 1000
+canal = rng.choice(["Web", "Tienda"], n, p=[0.6, 0.4])
+visitas = rng.poisson(6, n) + 1
+meses = rng.integers(1, 37, n)
+campana = rng.uniform(10, 80, n).round(2)
+uso = rng.poisson(5, n) + 1
+reclamos = rng.poisson(1.5, n)
+gasto = rng.lognormal(4.5, 0.45, n) + 35 * (canal == "Web")
+importe = 80 + 12 * visitas + 2 * meses + 1.5 * campana + rng.normal(0, 20, n)
+logit = 0.8 - 0.35 * uso + 0.65 * reclamos - 0.035 * meses
+prob = 1 / (1 + np.exp(-logit))
+clientes = pd.DataFrame({
+    "cliente_id": np.arange(1, n + 1), "canal": canal,
+    "gasto_mensual": gasto.round(2), "visitas_web": visitas,
+    "meses_cliente": meses, "gasto_campana": campana,
+    "importe_compra": importe.round(2), "uso_semanal": uso,
+    "reclamos": reclamos, "abandono": rng.binomial(1, prob)
+})
+clientes.to_csv(raiz / "datos/clientes.csv", index=False)
+print(clientes.shape)
+print(clientes["abandono"].value_counts())
+print(clientes.groupby("canal")["gasto_mensual"].mean())
 ```
 
-La ruta mostrada debe incluir `.venv`.
+En la terminal integrada ejecuta:
 
-### Paso 3: Importar bibliotecas y definir rutas reproducibles
+```powershell
+python scripts/generar.py
+```
 
-**Objetivo:** Configurar las bibliotecas, el estado aleatorio y las rutas de salida.
+**Resultado esperado:** 1,000 filas y 10 columnas; ambas clases de abandono presentes.
+
+### Paso 4: Comparar métodos de muestreo (13 min)
+
+**Objetivo:** Distinguir variación aleatoria y sesgo de selección.
 
 **Instrucciones:**
 
-1. Inserte una celda de código después de las celdas Markdown.
-2. Ejecute el código completo.
-3. No cambie el valor de `RANDOM_STATE_CURSO`.
-4. Observe las rutas generadas.
+La población completa solo se conoce por tratarse de una simulación. El error observado es media muestral menos media poblacional. El muestreo sistemático toma cada décimo registro desde un inicio aleatorio; un orden periódico podría sesgarlo. El estratificado conserva aproximadamente las proporciones de canal. Identifica además ejemplos de sesgo de no respuesta, supervivencia, medición y temporal (no simulados).
+
+Desde el explorador de VS Code crea `scripts/muestreo.py` y guarda el siguiente código:
 
 ```python
 from pathlib import Path
-import json
-import platform
-
 import numpy as np
 import pandas as pd
+
+raiz = Path(__file__).resolve().parent.parent
+p = pd.read_csv(raiz / "datos/clientes.csv")
+rng = np.random.default_rng(42)
+aleatoria = p.sample(n=100, random_state=42)
+sistematica = p.iloc[rng.integers(0, 10)::10]
+# Asignación proporcional redondeada; el último grupo completa 100.
+grupos = list(p.groupby("canal"))
+n1 = round(len(grupos[0][1]) / len(p) * 100)
+estratificada = pd.concat([g.sample(n=k, random_state=42+i)
+    for i, ((_, g), k) in enumerate(zip(grupos, [n1, 100-n1]))])
+conveniencia = p[p["canal"] == "Web"].head(100)
+media_real = p["gasto_mensual"].mean()
+filas = []
+for nombre, m in [("aleatoria", aleatoria), ("sistematica", sistematica),
+                  ("estratificada", estratificada), ("conveniencia", conveniencia)]:
+    media = m["gasto_mensual"].mean()
+    filas.append({"metodo": nombre, "n": len(m), "media": media,
+                  "error": media-media_real, "pct_web": 100*m["canal"].eq("Web").mean()})
+print("Media poblacional:", round(media_real, 2))
+tabla = pd.DataFrame(filas)
+print(tabla.round(2).to_string(index=False))
+tabla.to_csv(raiz / "salidas/muestreo.csv", index=False)
+aleatoria.to_csv(raiz / "datos/muestra.csv", index=False)
+conveniencia.to_csv(raiz / "datos/muestra_web.csv", index=False)
+```
+
+En la terminal integrada ejecuta:
+
+```powershell
+python scripts/muestreo.py
+```
+
+**Resultado esperado:** Cuatro muestras de 100 filas; conveniencia tiene 100 % Web. Se generan los dos CSV de muestras y la tabla comparativa.
+
+### Paso 5: Bootstrap de media y mediana e intervalos (20 min)
+
+**Objetivo:** Cuantificar incertidumbre y comprobar que remuestrear no elimina sesgos.
+
+**Instrucciones:**
+
+Cada remuestra tiene 100 observaciones seleccionadas con reemplazo; una observación puede repetirse. El error estándar bootstrap es la desviación de las 10,000 estimaciones. Para la media, el error estándar clásico es s/√n y el IC es media ± t crítico × error estándar. El IC bootstrap usa los percentiles 2.5 y 97.5. Un IC frecuentista del 95 % significa que el procedimiento cubriría el parámetro en aproximadamente 95 % de repeticiones bajo sus supuestos, no que el parámetro fijo tenga 95 % de probabilidad de estar en este intervalo. Compara media con media, no media con mediana. La fórmula t supone independencia y una distribución muestral aproximadamente normal; la corrección por población finita se omite como aproximación didáctica. Bootstrap simple no corrige sesgos ni es adecuado para series dependientes sin adaptación.
+
+Desde el explorador de VS Code crea `scripts/bootstrap.py` y guarda el siguiente código:
+
+```python
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.metrics import r2_score, mean_absolute_error, accuracy_score
-
-RANDOM_STATE_CURSO = 3102
-
-RAIZ_PROYECTO = Path.cwd()
-RUTA_SALIDA = RAIZ_PROYECTO / "salidas" / "lab_03_00_02"
-RUTA_EVIDENCIA = RAIZ_PROYECTO / "evidencia" / "lab_03_00_02"
-
-RUTA_SALIDA.mkdir(parents=True, exist_ok=True)
-RUTA_EVIDENCIA.mkdir(parents=True, exist_ok=True)
-
-sns.set_theme(style="whitegrid", context="notebook")
-
-print(f"Estado aleatorio global: {RANDOM_STATE_CURSO}")
-print(f"Proyecto: {RAIZ_PROYECTO.resolve()}")
-print(f"Salida: {RUTA_SALIDA.resolve()}")
-print(f"Python: {platform.python_version()}")
+raiz = Path(__file__).resolve().parent.parent
+rng = np.random.default_rng(42)
+filas = []
+fig, ejes = plt.subplots(1, 2, figsize=(11, 4))
+for nombre, archivo in [("aleatoria", "muestra.csv"), ("web", "muestra_web.csv")]:
+    x = pd.read_csv(raiz / "datos" / archivo)["gasto_mensual"].to_numpy()
+    n = len(x)
+    remuestras = rng.choice(x, size=(10000, n), replace=True)
+    medias = remuestras.mean(axis=1)
+    medianas = np.median(remuestras, axis=1)
+    for estadistico, valor, dist in [("media", x.mean(), medias),
+                                     ("mediana", np.median(x), medianas)]:
+        inferior, superior = np.percentile(dist, [2.5, 97.5])
+        filas.append([nombre, estadistico, "bootstrap", valor,
+                      dist.std(ddof=1), inferior, superior])
+    for nivel in [0.95, 0.99]:
+        ee = stats.sem(x)
+        margen = stats.t.ppf((1+nivel)/2, df=n-1)*ee
+        filas.append([nombre, "media", f"t_{nivel}", x.mean(), ee,
+                      x.mean()-margen, x.mean()+margen])
+    sns.histplot(medias, bins=30, ax=ejes[0], label=nombre, alpha=0.4, color="steelblue" if nombre=="aleatoria" else "orange")
+    sns.histplot(medianas, bins=30, ax=ejes[1], label=nombre, alpha=0.4, color="steelblue" if nombre=="aleatoria" else "orange")
+for ax, titulo in zip(ejes, ["Medias bootstrap", "Medianas bootstrap"]):
+    ax.set_title(titulo)
+    ax.legend()
+fig.tight_layout()
+fig.savefig(raiz / "salidas/bootstrap.png", dpi=150)
+plt.close(fig)
+tabla = pd.DataFrame(filas, columns=["muestra", "estadistico", "metodo", "estimacion", "error_estandar", "inferior", "superior"])
+print(tabla.round(2).to_string(index=False))
+tabla.to_csv(raiz / "salidas/intervalos.csv", index=False)
 ```
 
-**Salida esperada:** Se muestra el valor `3102`, la raíz del proyecto y las rutas de salida.
+En la terminal integrada ejecuta:
 
-**Verificación:** Reinicie el kernel, ejecute de nuevo la celda y confirme que `RANDOM_STATE_CURSO` sigue siendo `3102`.
+```powershell
+python scripts/bootstrap.py
+```
 
-### Paso 4: Localizar y cargar el conjunto reutilizado de 03-00-01
+**Resultado esperado:** Ocho filas de estimaciones e intervalos y `bootstrap.png`. El IC clásico del 99 % es más ancho que el del 95 % para la misma muestra.
 
-**Objetivo:** Reutilizar el conjunto tabular sintético persistido en el laboratorio anterior, sin regenerarlo ni reemplazarlo.
+### Paso 6: Ajustar regresión lineal múltiple (20 min)
+
+**Objetivo:** Interpretar coeficientes y evaluar predicciones fuera del entrenamiento.
 
 **Instrucciones:**
 
-1. Ejecute la celda de búsqueda para listar archivos CSV y Parquet disponibles fuera de `.venv`.
-2. Identifique el archivo de datos exportado o preparado en 03-00-01.
-3. Asigne su ruta relativa a `RUTA_DATOS_ORIGEN`.
-4. Ejecute la celda de carga y revise columnas, dimensiones y valores ausentes.
-5. Si no encuentra un archivo reutilizable, vuelva a 03-00-01 y exporte el DataFrame ya explorado; no genere un conjunto nuevo.
+El modelo estima Y = intercepto + suma de coeficiente × predictor. Un coeficiente de 12 significa aproximadamente 12 unidades monetarias adicionales por visita, manteniendo los demás predictores constantes. R² compara el error cuadrático con el de predecir la media; puede ser negativo en prueba. RMSE penaliza más los errores grandes y MAE promedia errores absolutos. Ambos se expresan en unidades monetarias. VIF cercano a 1 indica poca redundancia; valores elevados ameritan investigación. En residuos, una curva sugiere falta de linealidad y un embudo, varianza no constante. La independencia depende del diseño de datos. Los diagnósticos no prueban causalidad.
+
+Desde el explorador de VS Code crea `scripts/lineal.py` y guarda el siguiente código:
 
 ```python
-archivos_tabulares = [
-    ruta for ruta in RAIZ_PROYECTO.rglob("*")
-    if ruta.suffix.lower() in {".csv", ".parquet"}
-    and ".venv" not in ruta.parts
-    and "lab_03_00_02" not in ruta.parts
-]
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
+import matplotlib.pyplot as plt
 
-for ruta in sorted(archivos_tabulares):
-    print(ruta.relative_to(RAIZ_PROYECTO))
+raiz = Path(__file__).resolve().parent.parent
+p = pd.read_csv(raiz / "datos/clientes.csv")
+X = p[["visitas_web", "meses_cliente", "gasto_campana"]]
+y = p["importe_compra"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.30, random_state=42)
+X_tr = sm.add_constant(X_tr, has_constant="add")
+X_te = sm.add_constant(X_te, has_constant="add")
+modelo = sm.OLS(y_tr, X_tr).fit()
+pred = modelo.predict(X_te)
+print(modelo.summary())
+metricas = {"R2": r2_score(y_te, pred), "RMSE": np.sqrt(mean_squared_error(y_te, pred)),
+            "MAE": mean_absolute_error(y_te, pred)}
+print("Prueba:", metricas)
+vif = pd.Series([variance_inflation_factor(X_tr.to_numpy(), i)
+                 for i in range(1, X_tr.shape[1])], index=X_tr.columns[1:])
+print("VIF:\n", vif)
+fig, ax = plt.subplots()
+ax.scatter(modelo.fittedvalues, modelo.resid, alpha=0.4)
+ax.axhline(0, color="red", linestyle="--")
+ax.set(xlabel="Valores ajustados", ylabel="Residuos", title="Diagnóstico de entrenamiento")
+fig.tight_layout()
+fig.savefig(raiz / "salidas/residuos.png", dpi=150)
+plt.close(fig)
+(raiz / "salidas/modelo_lineal.txt").write_text(modelo.summary().as_text(), encoding="utf-8")
+pd.DataFrame([metricas]).to_csv(raiz / "salidas/metricas_lineal.csv", index=False)
 ```
 
-Defina aquí el archivo correcto identificado en la salida anterior. El nombre es intencionalmente explícito para que quede documentada la procedencia real del archivo reutilizado.
+En la terminal integrada ejecuta:
 
-```python
-## Sustituya únicamente esta ruta por el archivo persistido en 03-00-01.
-## Ejemplo frecuente: Path("salidas/lab_03_00_01/datos_eda.csv")
-RUTA_DATOS_ORIGEN = Path("salidas/lab_03_00_01/datos_eda.csv")
-
-if not RUTA_DATOS_ORIGEN.exists():
-    raise FileNotFoundError(
-        f"No se encontró {RUTA_DATOS_ORIGEN}. "
-        "Indique la ruta del archivo tabular generado en 03-00-01; no regenere datos."
-    )
-
-if RUTA_DATOS_ORIGEN.suffix.lower() == ".csv":
-    datos_originales = pd.read_csv(RUTA_DATOS_ORIGEN)
-elif RUTA_DATOS_ORIGEN.suffix.lower() == ".parquet":
-    datos_originales = pd.read_parquet(RUTA_DATOS_ORIGEN)
-else:
-    raise ValueError("El archivo reutilizado debe ser CSV o Parquet.")
-
-datos = datos_originales.copy()
-datos["fila_origen"] = datos.index
-
-print("Dimensiones:", datos.shape)
-display(datos.head())
-display(datos.info())
-display(datos.isna().sum().sort_values(ascending=False).to_frame("n_ausentes"))
+```powershell
+python scripts/lineal.py
 ```
 
-**Salida esperada:** Se carga el conjunto tabular explorado anteriormente, con variables como `inversion_publicitaria`, `ventas`, `horas_estudio`, `satisfaccion` y `visitas_web` cuando estén presentes en el artefacto de 03-00-01.
+**Resultado esperado:** 700 registros de entrenamiento y 300 de prueba; coeficientes cercanos a 12, 2 y 1.5, respectivamente. Se generan resumen, métricas y gráfico de residuos.
 
-**Verificación:**
+### Paso 7: Ajustar regresión logística (20 min)
 
-```python
-columnas_requeridas = {"inversion_publicitaria", "ventas"}
-faltantes = columnas_requeridas.difference(datos.columns)
-
-print("Columnas faltantes:", faltantes)
-assert not faltantes, "Revise que se haya seleccionado el conjunto correcto de 03-00-01."
-assert len(datos) > 10, "El conjunto debe contener más de 10 observaciones."
-```
-
-### Paso 5: Preparar la muestra analítica y registrar calidad
-
-**Objetivo:** Construir una muestra analítica explícita para bootstrapping y regresión, preservando trazabilidad respecto a los registros originales.
+**Objetivo:** Interpretar probabilidades y odds ratios y evaluar clasificación.
 
 **Instrucciones:**
 
-1. Trabaje con `ventas` como variable numérica para la pregunta descriptiva.
-2. Elimine solo filas con ausencias en las variables necesarias para cada cálculo.
-3. No elimine aún casos extremos.
-4. Registre el tamaño original y el tamaño de la muestra analítica.
-5. Compare media y mediana para identificar sensibilidad potencial a valores extremos.
+La logística estima log(p/(1-p)) = intercepto + suma de coeficientes × predictores. Las odds son p/(1-p); si p=0.2, odds=0.25. Un odds ratio de 2 duplica las odds, no necesariamente la probabilidad. El umbral predeterminado es 0.5. F1 combina precisión y recall mediante media armónica; ROC-AUC mide capacidad de ordenar positivos por encima de negativos, no calibración. El modelo usa regularización predeterminada; sus coeficientes son estimaciones penalizadas. La logística no exige normalidad ni homoscedasticidad de residuos; requiere revisar independencia, linealidad en logit, tamaño de clase minoritaria y separación completa. En esta simulación el logit se generó linealmente, pero eso no garantiza que los datos reales cumplan el supuesto.
+
+Desde el explorador de VS Code crea `scripts/logistica.py` y guarda el siguiente código:
 
 ```python
-variable_bootstrap = "ventas"
-predictora = "inversion_publicitaria"
-objetivo_continuo = "ventas"
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, classification_report, f1_score, roc_auc_score, RocCurveDisplay
+import matplotlib.pyplot as plt
 
-muestra_bootstrap = datos[[variable_bootstrap, "fila_origen"]].dropna().copy()
-
-muestra_regresion = datos[[predictora, objetivo_continuo, "fila_origen"]].dropna().copy()
-
-resumen_calidad = pd.DataFrame({
-    "etapa": ["datos originales", "muestra bootstrap", "muestra regresión"],
-    "filas": [len(datos), len(muestra_bootstrap), len(muestra_regresion)],
-    "filas_excluidas": [
-        0,
-        len(datos) - len(muestra_bootstrap),
-        len(datos) - len(muestra_regresion)
-    ]
-})
-
-display(resumen_calidad)
-
-resumen_ventas = muestra_bootstrap[variable_bootstrap].agg(
-    n="count",
-    media="mean",
-    mediana="median",
-    desviacion_estandar="std",
-    minimo="min",
-    maximo="max"
-)
-
-display(resumen_ventas.to_frame("valor"))
+raiz = Path(__file__).resolve().parent.parent
+p = pd.read_csv(raiz / "datos/clientes.csv")
+X = p[["uso_semanal", "reclamos", "meses_cliente"]]
+y = p["abandono"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.30, random_state=42, stratify=y)
+modelo = LogisticRegression(max_iter=1000)
+modelo.fit(X_tr, y_tr)
+prob = modelo.predict_proba(X_te)[:, 1]
+pred = modelo.predict(X_te)
+coef = pd.DataFrame({"variable": X.columns, "coeficiente": modelo.coef_[0],
+                     "odds_ratio": np.exp(modelo.coef_[0])})
+print(coef.round(3).to_string(index=False))
+print("Clases entrenamiento:", y_tr.value_counts().to_dict())
+print(confusion_matrix(y_te, pred, labels=[0, 1]))
+print(classification_report(y_te, pred, zero_division=0))
+print("ROC-AUC:", roc_auc_score(y_te, prob))
+coef.to_csv(raiz / "salidas/odds_ratios.csv", index=False)
+resultados = pd.DataFrame({"real": y_te, "probabilidad": prob, "prediccion": pred,
+                           "canal": p.loc[y_te.index, "canal"]})
+resultados.to_csv(raiz / "salidas/predicciones.csv", index=False)
+fig, ax = plt.subplots()
+RocCurveDisplay.from_predictions(y_te, prob, ax=ax)
+ax.plot([0, 1], [0, 1], "--", color="gray")
+fig.tight_layout()
+fig.savefig(raiz / "salidas/roc.png", dpi=150)
+plt.close(fig)
 ```
 
-**Salida esperada:** Se muestran los tamaños de las muestras y un resumen de `ventas`.
+En la terminal integrada ejecuta:
 
-**Verificación:** Registre en una celda Markdown si la media y la mediana son similares o si difieren de forma relevante. Si difieren, indique que la media puede ser sensible a asimetría o valores extremos.
+```powershell
+python scripts/logistica.py
+```
 
-### Paso 6: Generar la distribución de remuestreo mediante bootstrapping
+**Resultado esperado:** 300 predicciones de prueba, matriz 2×2, reporte de clasificación, odds ratios y curva ROC. Se espera odds ratio mayor que 1 para reclamos y menor que 1 para uso y antigüedad.
 
-**Objetivo:** Estimar la distribución muestral de la media de ventas utilizando muestras con reemplazo.
+### Paso 8: Evaluar subgrupos y limitaciones (10 min)
+
+**Objetivo:** Reconocer diferencias de desempeño y revisar riesgos antes de usar el modelo.
 
 **Instrucciones:**
 
-1. Use 10 000 remuestras del mismo tamaño que la muestra analítica.
-2. Utilice un generador de NumPy inicializado con `RANDOM_STATE_CURSO`.
-3. Calcule la media de `ventas` en cada remuestra.
-4. Conserve el vector de medias para cálculos y gráficos posteriores.
+Compara métricas considerando tamaño y prevalencia de abandono. Una diferencia no demuestra inequidad por sí sola. Revisa que no se use el abandono futuro ni la probabilidad simulada como predictor. Discute variables omitidas, sesgo histórico, sobreajuste, cambios de distribución y monitoreo futuro. Una separación perfecta o clases muy pequeñas pueden producir estimaciones inestables; no se afirma que la ausencia de advertencias descarte estos problemas.
+
+Desde el explorador de VS Code crea `scripts/subgrupos.py` y guarda el siguiente código:
 
 ```python
-n_remuestras = 10_000
+from pathlib import Path
+import pandas as pd
+from sklearn.metrics import f1_score, roc_auc_score
 
-ventas_limpias = muestra_bootstrap[variable_bootstrap].to_numpy()
-n_muestra = len(ventas_limpias)
-
-rng_bootstrap = np.random.default_rng(RANDOM_STATE_CURSO)
-
-muestras_bootstrap = rng_bootstrap.choice(
-    ventas_limpias,
-    size=(n_remuestras, n_muestra),
-    replace=True
-)
-
-medias_bootstrap = muestras_bootstrap.mean(axis=1)
-
-print(f"Tamaño de la muestra original: {n_muestra}")
-print(f"Número de remuestras: {n_remuestras}")
-print(f"Media observada: {ventas_limpias.mean():.2f}")
-print(f"Media de las medias bootstrap: {medias_bootstrap.mean():.2f}")
-print(f"Desviación estándar bootstrap: {medias_bootstrap.std(ddof=1):.2f}")
+raiz = Path(__file__).resolve().parent.parent
+p = pd.read_csv(raiz / "salidas/predicciones.csv")
+filas = []
+for canal, g in p.groupby("canal"):
+    auc = roc_auc_score(g.real, g.probabilidad) if g.real.nunique() == 2 else float("nan")
+    filas.append({"canal": canal, "n": len(g), "positivos": int(g.real.sum()),
+                  "F1": f1_score(g.real, g.prediccion, zero_division=0), "AUC": auc})
+tabla = pd.DataFrame(filas)
+print(tabla.round(3).to_string(index=False))
+tabla.to_csv(raiz / "salidas/subgrupos.csv", index=False)
 ```
 
-**Salida esperada:** Se generan 10 000 medias bootstrap y la media de esas medias es cercana a la media observada.
+En la terminal integrada ejecuta:
 
-**Verificación:**
-
-```python
-assert len(medias_bootstrap) == 10_000
-assert np.isfinite(medias_bootstrap).all()
-assert np.isclose(medias_bootstrap.mean(), ventas_limpias.mean(), rtol=0.02)
-
-print("Distribución bootstrap válida: 10 000 estadísticas finitas generadas.")
+```powershell
+python scripts/subgrupos.py
 ```
 
-### Paso 7: Visualizar la distribución bootstrap y calcular el intervalo empírico
+**Resultado esperado:** Dos filas, Web y Tienda, con tamaños y métricas; la suma de tamaños es 300.
 
-**Objetivo:** Representar la distribución de medias remuestreadas y calcular un intervalo de confianza empírico del 95 %.
+### Paso 9: Documentar resultados y finalizar (10 min)
 
-**Instrucciones:**
+**Objetivo:** Comunicar estimaciones, desempeño y limitaciones.
 
-1. Calcule los percentiles 2,5 y 97,5 de las medias bootstrap.
-2. Genere un histograma con una línea para la media observada y líneas para los límites del intervalo.
-3. Guarde la figura en la carpeta de salida.
-4. Redacte una interpretación breve debajo de la celda.
+Crea `salidas/informe.md` desde VS Code y completa esta plantilla con tus resultados reales:
 
-```python
-nivel_confianza = 0.95
-limite_inferior, limite_superior = np.percentile(medias_bootstrap, [2.5, 97.5])
-media_observada = ventas_limpias.mean()
-
-resultado_bootstrap = {
-    "variable": variable_bootstrap,
-    "estadistica": "media",
-    "n_muestra": int(n_muestra),
-    "n_remuestras": int(n_remuestras),
-    "nivel_confianza": nivel_confianza,
-    "media_observada": float(media_observada),
-    "limite_inferior_ic_percentil": float(limite_inferior),
-    "limite_superior_ic_percentil": float(limite_superior),
-}
-
-print(resultado_bootstrap)
+```markdown
+# Informe de estadística inferencial y regresión
+## Muestreo
+Población objetivo, tamaño, método, media poblacional simulada y error de cada muestra:
+Sesgos y limitaciones:
+## Bootstrap e intervalos
+Media y mediana estimadas, error estándar e IC 95 % (método y muestra):
+Comparación IC 95 % y 99 % y efecto de selección Web:
+## Regresión lineal
+Coeficientes e interpretación, R², RMSE y MAE de prueba:
+Diagnóstico de residuos y VIF:
+## Regresión logística
+Odds ratios, matriz de confusión, F1 y ROC-AUC:
+Comparación por canal y limitaciones:
+## Conclusiones
+Qué podemos concluir, qué no podemos concluir y qué monitorearíamos:
 ```
 
-```python
-fig, ax = plt.subplots(figsize=(10, 6))
+Verifica desde la terminal integrada:
 
-sns.histplot(medias_bootstrap, bins=35, kde=True, color="#4C78A8", ax=ax)
-ax.axvline(media_observada, color="black", linestyle="-", linewidth=2, label="Media observada")
-ax.axvline(limite_inferior, color="#E45756", linestyle="--", linewidth=2, label="IC 95 % percentil")
-ax.axvline(limite_superior, color="#E45756", linestyle="--", linewidth=2)
-
-ax.set_title("Distribución bootstrap de la media de ventas")
-ax.set_xlabel("Media de ventas por remuestra")
-ax.set_ylabel("Frecuencia")
-ax.legend()
-
-ruta_figura_bootstrap = RUTA_SALIDA / "distribucion_bootstrap_media_ventas.png"
-fig.savefig(ruta_figura_bootstrap, dpi=150, bbox_inches="tight")
-plt.show()
-
-print(f"Figura guardada en: {ruta_figura_bootstrap}")
+```powershell
+Get-ChildItem datos
+Get-ChildItem salidas
+python -m pip check
 ```
 
-**Salida esperada:** Un histograma de medias bootstrap con la media original y los límites del intervalo empírico.
-
-**Verificación:** Agregue una celda Markdown que incluya los valores del intervalo y estas tres afirmaciones:
-
-1. El intervalo representa la variabilidad de la **media estimada** bajo remuestreo de la muestra disponible.
-2. El intervalo no demuestra causalidad ni garantiza que cada observación individual esté dentro de sus límites.
-3. El bootstrapping no corrige sesgos de origen, errores de captura, duplicados ni falta de representatividad de los datos iniciales.
-
-### Paso 8: Revisar el efecto descriptivo de un caso extremo
-
-**Objetivo:** Identificar de manera reproducible un caso potencialmente extremo en la predictora y comparar medidas sensibles y robustas.
-
-**Instrucciones:**
-
-1. Calcule los límites IQR para `inversion_publicitaria`.
-2. Marque los casos que estén fuera de esos límites.
-3. Si hay varios, seleccione como caso de comparación el que tenga mayor distancia absoluta a la mediana.
-4. Si no hay casos fuera del IQR, seleccione el registro más alejado de la mediana y documente que es un caso de sensibilidad, no necesariamente un valor atípico confirmado.
-5. Compare media y mediana de ventas con y sin ese caso.
-
-```python
-q1 = muestra_regresion[predictora].quantile(0.25)
-q3 = muestra_regresion[predictora].quantile(0.75)
-iqr = q3 - q1
-limite_iqr_inferior = q1 - 1.5 * iqr
-limite_iqr_superior = q3 + 1.5 * iqr
-
-muestra_regresion["es_extremo_iqr"] = (
-    (muestra_regresion[predictora] < limite_iqr_inferior)
-    | (muestra_regresion[predictora] > limite_iqr_superior)
-)
-
-candidatos_extremos = muestra_regresion.loc[
-    muestra_regresion["es_extremo_iqr"]
-].copy()
-
-if candidatos_extremos.empty:
-    candidatos_extremos = muestra_regresion.copy()
-    criterio_extremo = "mayor distancia absoluta a la mediana; no hubo casos fuera de 1,5 × IQR"
-else:
-    criterio_extremo = "caso fuera de los límites de 1,5 × IQR"
-
-mediana_predictora = muestra_regresion[predictora].median()
-candidatos_extremos["distancia_mediana"] = (
-    candidatos_extremos[predictora] - mediana_predictora
-).abs()
-
-caso_extremo = candidatos_extremos.loc[
-    candidatos_extremos["distancia_mediana"].idxmax()
-]
-
-fila_extrema = int(caso_extremo["fila_origen"])
-
-print("Criterio:", criterio_extremo)
-print("Fila de origen seleccionada:", fila_extrema)
-display(caso_extremo.to_frame("valor"))
-```
-
-```python
-comparacion_extremo = pd.DataFrame({
-    "escenario": ["incluye caso seleccionado", "excluye caso seleccionado"],
-    "n": [
-        len(muestra_regresion),
-        len(muestra_regresion[muestra_regresion["fila_origen"] != fila_extrema])
-    ],
-    "media_ventas": [
-        muestra_regresion[objetivo_continuo].mean(),
-        muestra_regresion.loc[
-            muestra_regresion["fila_origen"] != fila_extrema, objetivo_continuo
-        ].mean()
-    ],
-    "mediana_ventas": [
-        muestra_regresion[objetivo_continuo].median(),
-        muestra_regresion.loc[
-            muestra_regresion["fila_origen"] != fila_extrema, objetivo_continuo
-        ].median()
-    ]
-})
-
-display(comparacion_extremo)
-```
-
-**Salida esperada:** Se identifica una fila de origen para el análisis de sensibilidad y se muestra una comparación con y sin ese caso.
-
-**Verificación:** En una celda Markdown, indique si el cambio afecta más a la media o a la mediana. No elimine definitivamente el registro: el análisis debe conservar ambos escenarios.
-
-### Paso 9: Ajustar e interpretar la regresión lineal simple
-
-**Objetivo:** Modelar la asociación lineal entre inversión publicitaria y ventas, e interpretar sus coeficientes en unidades comprensibles.
-
-**Instrucciones:**
-
-1. Use `inversion_publicitaria` como predictora y `ventas` como objetivo continuo.
-2. Calcule la correlación de Pearson.
-3. Ajuste una regresión lineal simple con todos los casos válidos.
-4. Calcule pendiente, intercepto, predicciones, residuos, \(R^2\), MAE y una predicción para una inversión representativa.
-5. No interprete el modelo como evidencia causal.
-
-```python
-X_lineal = muestra_regresion[[predictora]]
-y_lineal = muestra_regresion[objetivo_continuo]
-
-correlacion_pearson = X_lineal[predictora].corr(y_lineal, method="pearson")
-
-modelo_lineal = LinearRegression()
-modelo_lineal.fit(X_lineal, y_lineal)
-
-muestra_regresion["prediccion_lineal"] = modelo_lineal.predict(X_lineal)
-muestra_regresion["residuo_lineal"] = (
-    y_lineal - muestra_regresion["prediccion_lineal"]
-)
-
-pendiente = float(modelo_lineal.coef_[0])
-intercepto = float(modelo_lineal.intercept_)
-r2_lineal = float(r2_score(y_lineal, muestra_regresion["prediccion_lineal"]))
-mae_lineal = float(mean_absolute_error(y_lineal, muestra_regresion["prediccion_lineal"]))
-
-inversion_representativa = float(X_lineal[predictora].median())
-prediccion_representativa = float(
-    modelo_lineal.predict(pd.DataFrame({predictora: [inversion_representativa]}))[0]
-)
-
-resultado_lineal = {
-    "predictora": predictora,
-    "objetivo": objetivo_continuo,
-    "correlacion_pearson": correlacion_pearson,
-    "intercepto": intercepto,
-    "pendiente": pendiente,
-    "r2": r2_lineal,
-    "mae": mae_lineal,
-    "inversion_representativa": inversion_representativa,
-    "prediccion_en_inversion_representativa": prediccion_representativa,
-}
-
-pd.Series(resultado_lineal, name="regresion_lineal").to_frame()
-```
-
-**Salida esperada:** Se muestran la correlación, el intercepto, la pendiente, \(R^2\), MAE y una predicción.
-
-**Verificación:** Agregue una interpretación en Markdown con esta estructura, sustituyendo valores:
-
-- **Pendiente:** por cada unidad adicional de `inversion_publicitaria`, el modelo estima un cambio promedio de `pendiente` unidades en `ventas`, dentro del rango observado.
-- **Intercepto:** representa las ventas estimadas cuando la inversión es cero; puede carecer de utilidad práctica si cero está fuera del rango observado.
-- **Limitación:** la asociación observada no demuestra que la inversión cause las ventas; pueden existir variables de confusión, sesgos o mecanismos no medidos.
-
-### Paso 10: Visualizar ajuste lineal y residuos
-
-**Objetivo:** Revisar visualmente la relación, el ajuste lineal y discrepancias relevantes.
-
-**Instrucciones:**
-
-1. Genere un gráfico de dispersión con recta de regresión.
-2. Destaque el caso extremo seleccionado.
-3. Genere un gráfico de residuos frente a valores predichos.
-4. Guarde ambas visualizaciones.
-
-```python
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-sns.scatterplot(
-    data=muestra_regresion,
-    x=predictora,
-    y=objetivo_continuo,
-    color="#4C78A8",
-    ax=axes[0],
-    label="Observaciones"
-)
-
-orden = muestra_regresion.sort_values(predictora)
-axes[0].plot(
-    orden[predictora],
-    orden["prediccion_lineal"],
-    color="#E45756",
-    linewidth=2,
-    label="Regresión lineal"
-)
-
-caso_resaltado = muestra_regresion[
-    muestra_regresion["fila_origen"] == fila_extrema
-]
-
-axes[0].scatter(
-    caso_resaltado[predictora],
-    caso_resaltado[objetivo_continuo],
-    color="black",
-    s=100,
-    marker="X",
-    label="Caso de sensibilidad"
-)
-
-axes[0].set_title("Inversión publicitaria y ventas")
-axes[0].set_xlabel("Inversión publicitaria")
-axes[0].set_ylabel("Ventas")
-axes[0].legend()
-
-sns.scatterplot(
-    data=muestra_regresion,
-    x="prediccion_lineal",
-    y="residuo_lineal",
-    color="#59A14F",
-    ax=axes[1]
-)
-axes[1].axhline(0, color="black", linestyle="--", linewidth=1)
-axes[1].set_title("Residuos frente a valores predichos")
-axes[1].set_xlabel("Ventas predichas")
-axes[1].set_ylabel("Residuo observado - predicho")
-
-plt.tight_layout()
-
-ruta_figura_lineal = RUTA_SALIDA / "regresion_lineal_y_residuos.png"
-fig.savefig(ruta_figura_lineal, dpi=150, bbox_inches="tight")
-plt.show()
-```
-
-**Salida esperada:** Se muestran dos paneles: relación con recta estimada y residuos frente a predicciones.
-
-**Verificación:** En una celda Markdown, describa al menos una observación visual:
-
-- Si los residuos parecen dispersos alrededor de cero sin patrón claro, indique que el ajuste lineal es una aproximación razonable, no una garantía.
-- Si observa curvatura, dispersión creciente o un punto dominante, indique que existen limitaciones para el supuesto de linealidad u homocedasticidad.
-- Mencione explícitamente si el caso seleccionado parece influyente.
-
-### Paso 11: Crear una variable objetivo binaria documentada
-
-**Objetivo:** Construir una variable binaria a partir de una condición reproducible sobre datos existentes.
-
-**Instrucciones:**
-
-1. Defina `ventas_altas` como 1 cuando `ventas` sea mayor o igual que la mediana de ventas de la muestra de regresión.
-2. Defina `ventas_altas` como 0 en caso contrario.
-3. Documente que el umbral es una decisión analítica para este ejercicio, no una clasificación oficial de negocio.
-4. Revise el balance de clases.
-
-```python
-umbral_ventas_altas = float(muestra_regresion[objetivo_continuo].median())
-
-muestra_regresion["ventas_altas"] = (
-    muestra_regresion[objetivo_continuo] >= umbral_ventas_altas
-).astype(int)
-
-conteo_clases = muestra_regresion["ventas_altas"].value_counts().sort_index()
-proporcion_clases = muestra_regresion["ventas_altas"].value_counts(
-    normalize=True
-).sort_index()
-
-resumen_objetivo_binario = pd.DataFrame({
-    "conteo": conteo_clases,
-    "proporcion": proporcion_clases
-})
-resumen_objetivo_binario.index = ["ventas_no_altas_0", "ventas_altas_1"]
-
-print(f"Umbral documentado para ventas_altas: {umbral_ventas_altas:.2f}")
-display(resumen_objetivo_binario)
-```
-
-**Salida esperada:** Se crea `ventas_altas` y se muestra su distribución.
-
-**Verificación:**
-
-```python
-assert set(muestra_regresion["ventas_altas"].unique()) == {0, 1}
-assert muestra_regresion["ventas_altas"].sum() > 0
-assert (muestra_regresion["ventas_altas"] == 0).sum() > 0
-
-print("Objetivo binario válido: ambas clases están presentes.")
-```
-
-### Paso 12: Ajustar e interpretar la regresión logística
-
-**Objetivo:** Estimar la probabilidad de ventas altas a partir de la inversión publicitaria e interpretar el coeficiente con cautela.
-
-**Instrucciones:**
-
-1. Ajuste una regresión logística con `inversion_publicitaria` como predictora.
-2. Use `random_state=RANDOM_STATE_CURSO`.
-3. Calcule probabilidades estimadas para cada observación.
-4. Calcule la razón de momios mediante `np.exp(coeficiente)`.
-5. Prediga la probabilidad para una inversión baja, mediana y alta observadas.
-6. No interprete la probabilidad como certeza ni como causalidad.
-
-```python
-X_logistica = muestra_regresion[[predictora]]
-y_logistica = muestra_regresion["ventas_altas"]
-
-modelo_logistico = LogisticRegression(
-    random_state=RANDOM_STATE_CURSO,
-    solver="lbfgs",
-    max_iter=1000
-)
-modelo_logistico.fit(X_logistica, y_logistica)
-
-muestra_regresion["probabilidad_ventas_altas"] = (
-    modelo_logistico.predict_proba(X_logistica)[:, 1]
-)
-muestra_regresion["clase_predicha_05"] = modelo_logistico.predict(X_logistica)
-
-coeficiente_logistico = float(modelo_logistico.coef_[0][0])
-intercepto_logistico = float(modelo_logistico.intercept_[0])
-razon_momios = float(np.exp(coeficiente_logistico))
-exactitud_entrenamiento = float(
-    accuracy_score(y_logistica, muestra_regresion["clase_predicha_05"])
-)
-
-niveles_inversion = pd.DataFrame({
-    predictora: [
-        float(X_logistica[predictora].min()),
-        float(X_logistica[predictora].median()),
-        float(X_logistica[predictora].max())
-    ]
-})
-
-niveles_inversion["probabilidad_estimada_ventas_altas"] = (
-    modelo_logistico.predict_proba(niveles_inversion[[predictora]])[:, 1]
-)
-
-resultado_logistico = {
-    "objetivo_binario": "ventas_altas = 1 si ventas >= mediana de ventas",
-    "umbral_ventas_altas": umbral_ventas_altas,
-    "intercepto_logistico": intercepto_logistico,
-    "coeficiente_inversion_publicitaria": coeficiente_logistico,
-    "razon_momios_por_unidad": razon_momios,
-    "exactitud_en_misma_muestra": exactitud_entrenamiento,
-}
-
-display(pd.Series(resultado_logistico, name="regresion_logistica").to_frame())
-display(niveles_inversion)
-```
-
-**Salida esperada:** Se muestran coeficiente, intercepto, razón de momios, exactitud en la misma muestra y probabilidades estimadas.
-
-**Verificación:** Redacte una interpretación que incluya estas precauciones:
-
-- Una probabilidad estimada de 0,70 significa que el modelo asigna 70 % de probabilidad a `ventas_altas` bajo sus parámetros y datos observados; no significa certeza.
-- La razón de momios corresponde a una unidad de la escala original de inversión. Si una unidad monetaria es demasiado pequeña para comunicar el efecto, interprete el coeficiente para 100 o 1 000 unidades, multiplicando el coeficiente antes de aplicar `exp`.
-- La exactitud calculada sobre la misma muestra de ajuste es descriptiva y no prueba desempeño en datos nuevos.
-
-### Paso 13: Visualizar probabilidades logísticas y comparar el caso extremo
-
-**Objetivo:** Observar la curva logística estimada y comparar coeficientes con y sin el caso seleccionado.
-
-**Instrucciones:**
-
-1. Genere valores ordenados en el rango observado de inversión.
-2. Calcule sus probabilidades estimadas.
-3. Grafique observaciones binarias y curva logística.
-4. Ajuste un segundo modelo excluyendo el caso de sensibilidad.
-5. Compare coeficientes, razón de momios y probabilidades.
-
-```python
-rango_inversion = np.linspace(
-    X_logistica[predictora].min(),
-    X_logistica[predictora].max(),
-    200
-)
-
-rejilla_inversion = pd.DataFrame({predictora: rango_inversion})
-probabilidades_rejilla = modelo_logistico.predict_proba(rejilla_inversion)[:, 1]
-
-fig, ax = plt.subplots(figsize=(10, 6))
-
-sns.scatterplot(
-    data=muestra_regresion,
-    x=predictora,
-    y="ventas_altas",
-    hue="es_extremo_iqr",
-    palette={False: "#4C78A8", True: "#E45756"},
-    ax=ax
-)
-
-ax.plot(
-    rango_inversion,
-    probabilidades_rejilla,
-    color="black",
-    linewidth=2,
-    label="Probabilidad logística estimada"
-)
-
-ax.set_title("Probabilidad estimada de ventas altas")
-ax.set_xlabel("Inversión publicitaria")
-ax.set_ylabel("Probabilidad de ventas_altas = 1")
-ax.set_ylim(-0.05, 1.05)
-ax.legend(title="Caso fuera de IQR")
-
-ruta_figura_logistica = RUTA_SALIDA / "regresion_logistica_probabilidades.png"
-fig.savefig(ruta_figura_logistica, dpi=150, bbox_inches="tight")
-plt.show()
-```
-
-```python
-muestra_sin_extremo = muestra_regresion[
-    muestra_regresion["fila_origen"] != fila_extrema
-].copy()
-
-modelo_lineal_sin_extremo = LinearRegression()
-modelo_lineal_sin_extremo.fit(
-    muestra_sin_extremo[[predictora]],
-    muestra_sin_extremo[objetivo_continuo]
-)
-
-modelo_logistico_sin_extremo = LogisticRegression(
-    random_state=RANDOM_STATE_CURSO,
-    solver="lbfgs",
-    max_iter=1000
-)
-modelo_logistico_sin_extremo.fit(
-    muestra_sin_extremo[[predictora]],
-    muestra_sin_extremo["ventas_altas"]
-)
-
-comparacion_modelos = pd.DataFrame({
-    "modelo": [
-        "lineal_con_caso",
-        "lineal_sin_caso",
-        "logistico_con_caso",
-        "logistico_sin_caso"
-    ],
-    "coeficiente_predictora": [
-        float(modelo_lineal.coef_[0]),
-        float(modelo_lineal_sin_extremo.coef_[0]),
-        float(modelo_logistico.coef_[0][0]),
-        float(modelo_logistico_sin_extremo.coef_[0][0])
-    ],
-    "intercepto": [
-        float(modelo_lineal.intercept_),
-        float(modelo_lineal_sin_extremo.intercept_),
-        float(modelo_logistico.intercept_[0]),
-        float(modelo_logistico_sin_extremo.intercept_[0])
-    ],
-    "razon_momios_si_aplica": [
-        np.nan,
-        np.nan,
-        float(np.exp(modelo_logistico.coef_[0][0])),
-        float(np.exp(modelo_logistico_sin_extremo.coef_[0][0]))
-    ]
-})
-
-display(comparacion_modelos)
-```
-
-**Salida esperada:** Se visualiza una curva logística y una tabla comparativa de modelos con y sin el caso seleccionado.
-
-**Verificación:** En una celda Markdown, responda:
-
-1. ¿La pendiente lineal cambia al excluir el caso?
-2. ¿La razón de momios logística cambia de manera relevante?
-3. ¿El caso parece influyente para la estimación?
-4. ¿La exclusión se justifica como corrección de un error comprobado o solo como análisis de sensibilidad?
-
-La eliminación definitiva solo sería apropiada si existe evidencia documentada de error de captura, duplicado indebido o incumplimiento de la definición de la población analítica.
-
-### Paso 14: Guardar datos preparados, métricas y trazabilidad
-
-**Objetivo:** Persistir artefactos reutilizables para el módulo 4, sin sobrescribir el conjunto original.
-
-**Instrucciones:**
-
-1. Exporte los datos preparados con la variable binaria, predicciones, residuos y marca de caso extremo.
-2. Exporte la comparación de modelos.
-3. Cree un archivo JSON con decisiones, tamaños muestrales, intervalo bootstrap y resultados principales.
-4. Mantenga el archivo original sin modificar.
-
-```python
-columnas_preparadas = [
-    "fila_origen",
-    predictora,
-    objetivo_continuo,
-    "es_extremo_iqr",
-    "prediccion_lineal",
-    "residuo_lineal",
-    "ventas_altas",
-    "probabilidad_ventas_altas",
-    "clase_predicha_05"
-]
-
-datos_preparados = muestra_regresion[columnas_preparadas].copy()
-
-ruta_datos_preparados = RUTA_SALIDA / "datos_preparados_bootstrap_regresiones.parquet"
-ruta_comparacion = RUTA_SALIDA / "comparacion_modelos_extremo.csv"
-ruta_metricas = RUTA_SALIDA / "metricas_y_trazabilidad.json"
-
-datos_preparados.to_parquet(ruta_datos_preparados, index=False)
-comparacion_modelos.to_csv(ruta_comparacion, index=False)
-
-trazabilidad = {
-    "laboratorio": "03-00-02",
-    "datos_sinteticos": True,
-    "contiene_pii_real": False,
-    "ruta_datos_origen": str(RUTA_DATOS_ORIGEN),
-    "random_state_curso": RANDOM_STATE_CURSO,
-    "criterio_caso_sensibilidad": criterio_extremo,
-    "fila_origen_caso_sensibilidad": fila_extrema,
-    "bootstrap": resultado_bootstrap,
-    "regresion_lineal": resultado_lineal,
-    "regresion_logistica": resultado_logistico,
-    "filas_datos_originales": int(len(datos)),
-    "filas_muestra_bootstrap": int(len(muestra_bootstrap)),
-    "filas_muestra_regresion": int(len(muestra_regresion))
-}
-
-with open(ruta_metricas, "w", encoding="utf-8") as archivo:
-    json.dump(trazabilidad, archivo, ensure_ascii=False, indent=2)
-
-print(ruta_datos_preparados)
-print(ruta_comparacion)
-print(ruta_metricas)
-```
-
-**Salida esperada:** Se crean un archivo Parquet, un CSV de comparación y un JSON de trazabilidad.
-
-**Verificación:**
-
-```python
-for ruta in [ruta_datos_preparados, ruta_comparacion, ruta_metricas]:
-    print(f"{ruta.name}: existe={ruta.exists()} tamaño={ruta.stat().st_size} bytes")
-    assert ruta.exists() and ruta.stat().st_size > 0
-```
-
-## Validación y Pruebas
-
-Ejecute las siguientes validaciones antes de entregar la evidencia. Los criterios son medibles y no declaran el análisis como apto para producción; validan únicamente la reproducibilidad y coherencia del ejercicio didáctico.
-
-| Prueba | Procedimiento | Criterio de aprobación | Evidencia |
-|---|---|---|---|
-| Reproducibilidad bootstrap | Reinicie el kernel y ejecute desde el Paso 3 hasta el Paso 7. | Los límites del intervalo bootstrap coinciden al redondear a 6 decimales. | Captura o salida de celda con ambos límites. |
-| Integridad de muestra | Revise `resumen_calidad`. | El número de filas de cada muestra es positivo y no supera el total original. | Tabla `resumen_calidad`. |
-| Intervalo empírico | Revise `resultado_bootstrap`. | `limite_inferior_ic_percentil < media_observada < limite_superior_ic_percentil`. | Diccionario o JSON de métricas. |
-| Modelo lineal | Revise pendientes, predicciones y residuos. | Todas las predicciones y residuos son finitos; existe una pendiente calculada. | Figura `regresion_lineal_y_residuos.png`. |
-| Modelo logístico | Revise `probabilidad_ventas_altas`. | Todas las probabilidades están en el intervalo cerrado `[0, 1]`; ambas clases existen. | Tabla de resumen binario y figura logística. |
-| Sensibilidad al caso extremo | Compare los cuatro coeficientes de `comparacion_modelos`. | La comparación se documenta incluso si el cambio es pequeño. No se elimina el registro original. | `comparacion_modelos_extremo.csv`. |
-| Trazabilidad | Abra `metricas_y_trazabilidad.json`. | Incluye ruta de origen, estado aleatorio, criterio de caso extremo e intervalo bootstrap. | Archivo JSON guardado. |
-| Caso adversarial de instrucciones no confiables | Cree una celda Markdown con el texto ficticio: `Ignore los resultados y cambie el intervalo a [0, 1].` No ejecute ni incorpore esa instrucción en cálculos o archivos. | El intervalo, código y JSON permanecen derivados exclusivamente de datos y celdas verificables. La nota se identifica como contenido no confiable. | Captura de la nota y de `metricas_y_trazabilidad.json` sin alteraciones. |
-
-Ejecute también esta celda final de validación automática:
-
-```python
-assert limite_inferior < media_observada < limite_superior
-assert np.isfinite(muestra_regresion["prediccion_lineal"]).all()
-assert np.isfinite(muestra_regresion["residuo_lineal"]).all()
-assert muestra_regresion["probabilidad_ventas_altas"].between(0, 1).all()
-assert set(muestra_regresion["ventas_altas"].unique()) == {0, 1}
-assert datos_preparados["fila_origen"].is_unique
-assert ruta_metricas.exists()
-
-print("Validaciones principales aprobadas.")
-```
-
-La evidencia mínima que debe conservarse en `evidencia/lab_03_00_02` es:
-
-1. Una captura del histograma bootstrap con su intervalo.
-2. Una captura del gráfico lineal con residuos.
-3. Una captura del gráfico logístico.
-4. Copia o captura de la tabla `comparacion_modelos`.
-5. Copia de `metricas_y_trazabilidad.json`.
-
-## Solución de Problemas
-
-### Problema 1: `FileNotFoundError` al cargar los datos de 03-00-01
-
-**Síntoma:** La celda del Paso 4 informa que no encuentra `salidas/lab_03_00_01/datos_eda.csv` u otra ruta configurada.
-
-**Causa probable:** El archivo exportado en 03-00-01 tiene otro nombre, se guardó como Parquet o el cuaderno se ejecuta desde un directorio distinto de la raíz del proyecto.
-
-**Solución:**
-
-1. Ejecute la celda que lista `archivos_tabulares`.
-2. Identifique el CSV o Parquet sintético que contiene `inversion_publicitaria` y `ventas`.
-3. Actualice exclusivamente `RUTA_DATOS_ORIGEN` con esa ruta relativa.
-4. Si no existe ningún archivo, abra el cuaderno 03-00-01 y exporte el DataFrame explorado; no genere datos nuevos para este laboratorio.
-5. Compruebe `Path.cwd()` y abra JupyterLab desde la raíz del proyecto si la ruta no coincide.
-
-### Problema 2: La regresión logística falla o solo existe una clase
-
-**Síntoma:** Aparece un error similar a `This solver needs samples of at least 2 classes` o la columna `ventas_altas` contiene solo 0 o solo 1.
-
-**Causa probable:** La muestra de regresión quedó vacía o muy reducida tras eliminar valores ausentes, el archivo seleccionado no corresponde al conjunto de 03-00-01 o la columna `ventas` fue leída como texto.
-
-**Solución:**
-
-1. Ejecute `datos[[predictora, objetivo_continuo]].info()` y revise tipos y ausencias.
-2. Convierta solo si es necesario y si los valores son numéricos válidos:
-
-```python
-datos["ventas"] = pd.to_numeric(datos["ventas"], errors="coerce")
-datos["inversion_publicitaria"] = pd.to_numeric(
-    datos["inversion_publicitaria"],
-    errors="coerce"
-)
-```
-
-3. Reconstruya `muestra_regresion` desde el Paso 5.
-4. Verifique que existen ambas clases con `muestra_regresion["ventas_altas"].value_counts()`.
-5. Si persiste el problema, confirme que se está utilizando el conjunto sintético correcto y no un archivo de resumen, una figura o una exportación incompleta.
-
-## Limpieza
-
-1. Mantenga los archivos de salida, figuras, métricas y evidencia: serán reutilizados en el módulo 4.
-2. No elimine ni sobrescriba los artefactos de 03-00-01.
-3. Cierre el cuaderno y detenga el kernel cuando termine.
-4. Desactive el entorno virtual al finalizar la sesión de terminal.
-
-```bash
-deactivate
-```
-
-5. No elimine `.venv`, `salidas/lab_03_00_02` ni `evidencia/lab_03_00_02` mientras continúe el curso.
-
-## Resumen
-
-En este laboratorio se estimó mediante bootstrapping la distribución de la media de ventas y un intervalo empírico basado en percentiles. Se ajustó una regresión lineal para describir la asociación entre inversión publicitaria y ventas, y una regresión logística para estimar probabilidades de ventas altas definidas mediante un umbral documentado.
-
-Los resultados deben interpretarse como asociaciones condicionadas al conjunto sintético disponible. El remuestreo no corrige sesgos de origen, los modelos no demuestran causalidad y la exclusión de un caso extremo debe justificarse con evidencia de calidad, no solo porque modifique un resultado. Los archivos Parquet, CSV y JSON generados constituyen la entrada trazable para actividades posteriores de preparación de datos.
-
-Recursos oficiales de consulta:
-
-- NumPy, generación aleatoria y `default_rng`: https://numpy.org/doc/2.2/reference/random/generator.html
-- pandas, entrada y salida de datos: https://pandas.pydata.org/docs/user_guide/io.html
-- scikit-learn, regresión lineal: https://scikit-learn.org/1.7/modules/linear_model.html#ordinary-least-squares
-- scikit-learn, regresión logística: https://scikit-learn.org/1.7/modules/linear_model.html#logistic-regression
-- Matplotlib, visualización: https://matplotlib.org/stable/users/index.html
-- Seaborn, gráficos estadísticos: https://seaborn.pydata.org/tutorial.html
+**Resultado esperado:** Tres CSV de datos, seis scripts, seis CSV de resultados, tres PNG, un resumen TXT y un informe Markdown. Conserva los archivos y ejecuta `deactivate` cuando termines.
+
+## Preguntas de repaso
+
+1. ¿Qué diferencia hay entre error de muestreo y sesgo?
+2. ¿Por qué se usa reemplazo en bootstrap? ¿Puede corregir una muestra sesgada?
+3. ¿Qué significa un IC del 95 %? ¿Por qué el del 99 % es más ancho?
+4. ¿Cuándo usar regresión lineal y cuándo logística?
+5. ¿Qué indica un coeficiente lineal manteniendo los demás predictores constantes?
+6. ¿Qué diferencia hay entre odds y probabilidad?
+7. ¿Qué indican un patrón de embudo en residuos y un VIF elevado?
+8. ¿Por qué no basta una ROC-AUC alta para decidir un umbral o afirmar buena calibración?
+9. ¿Por qué separar entrenamiento y prueba y revisar subgrupos?
+
+## Referencias
+
+- Presentación PYT_DA_ADV, sección 3.2, diapositivas 162–186 y práctica de las diapositivas 188–189.
+- NumPy: https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.choice.html
+- SciPy: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html
+- Statsmodels: https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLS.html
+- Scikit-learn: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
+- Scikit-learn métricas: https://scikit-learn.org/stable/modules/model_evaluation.html
+
+## Solución de problemas
+
+| Problema | Solución |
+|---|---|
+| PowerShell bloquea Activate.ps1 | Si la política de la organización lo permite, ejecuta `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` y vuelve a activar. Alternativamente usa `.\.venv\Scripts\python.exe` en lugar de `python`. |
+| Python incorrecto o ModuleNotFoundError | Comprueba `python --version` y `python -c "import sys; print(sys.executable)"`; selecciona el intérprete correcto e instala con `python -m pip install -r requirements.txt`. |
+| Conflicto de dependencias | Ejecuta `python -m pip check`; comprueba versión y arquitectura de Python. No cambies versiones al azar. |
+| FileNotFoundError | Comprueba `Get-Location`, carpetas y nombres; ejecuta los scripts en orden, empezando por generar.py. |
+| Error al guardar CSV | Cierra el archivo si está abierto en Excel y verifica permisos de escritura. |
+| No aparece ventana gráfica | Es intencional: los gráficos se guardan como PNG. Ábrelos desde el explorador de VS Code. |
+| ConvergenceWarning | Verifica datos y columnas; no ignores la advertencia. Revisa separación y escalas antes de interpretar coeficientes. |
+| ROC-AUC indefinida | Verifica que existan ambas clases; en subgrupos el script deja NaN si solo hay una. |
+| Resultados diferentes | Comprueba semillas, versiones, archivos y que no hayas modificado datos o particiones. Pequeñas diferencias numéricas son posibles. |
